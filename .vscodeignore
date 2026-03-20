@@ -4,6 +4,11 @@ src/**
 .github/**
 skills/examples/**
 node_modules/**
+webview-ui/node_modules/**
+webview-ui/src/**
+webview-ui/*.json
+webview-ui/*.ts
+webview-ui/*.html
 .gitignore
 tsconfig.json
 **/*.ts

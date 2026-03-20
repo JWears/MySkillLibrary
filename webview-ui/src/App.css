@@ -1,0 +1,144 @@
+/**
+ * Styles for the Skills Library webview
+ * 
+ * VS Code Theming:
+ * - VS Code injects CSS custom properties (variables)
+ * - Using these ensures your UI matches the current theme
+ * - Works automatically with light, dark, and high contrast themes
+ */
+
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* VS Code provides these variables automatically */
+    background-color: var(--vscode-sideBar-background);
+    color: var(--vscode-foreground);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    padding: 0;
+    margin: 0;
+}
+
+/* Main app container */
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Search box container */
+.search-box {
+    padding: 8px;
+    border-bottom: 1px solid var(--vscode-panel-border);
+    flex-shrink: 0;
+}
+
+.search-box .search-input {
+    width: 100%;
+}
+
+/* Content area */
+.content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Skills list */
+.skills-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Individual skill item */
+.skill-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.skill-item:hover {
+    background-color: var(--vscode-list-hoverBackground);
+}
+
+.skill-item:focus {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+}
+
+.skill-icon {
+    color: var(--vscode-icon-foreground);
+    flex-shrink: 0;
+}
+
+.skill-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Loading state */
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--vscode-descriptionForeground);
+}
+
+/* Spinning animation for loading icon */
+.codicon-modifier-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Error state */
+.error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    margin: 8px;
+    background-color: var(--vscode-inputValidation-errorBackground);
+    border: 1px solid var(--vscode-inputValidation-errorBorder);
+    border-radius: 4px;
+}
+
+.error .codicon {
+    color: var(--vscode-errorForeground);
+}
+
+/* Empty state */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--vscode-descriptionForeground);
+    text-align: center;
+}
+
+.empty-state .codicon {
+    font-size: 24px;
+    opacity: 0.6;
+}
+
+/* Codicon icon font - provided by VS Code */
+/* These classes work because the extension provides the font */

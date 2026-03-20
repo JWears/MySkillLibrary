@@ -33,80 +33,29 @@
       "lexis-skills": [
         {
           "id": "skillsExplorer",
-          "name": "Skills"
-        }
-      ]
-    },
-    "commands": [
-      {
-        "command": "lexisSkills.openSkill",
-        "title": "Open Skill",
-        "icon": "$(open-preview)"
-      },
-      {
-        "command": "lexisSkills.refreshSkills",
-        "title": "Refresh Skills",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "lexisSkills.filterSkills",
-        "title": "Filter Skills",
-        "icon": "$(search)"
-      },
-      {
-        "command": "lexisSkills.clearFilter",
-        "title": "Clear Filter",
-        "icon": "$(close)"
-      }
-    ],
-    "menus": {
-      "commandPalette": [
-        {
-          "command": "lexisSkills.openSkill",
-          "when": "false"
-        },
-        {
-          "command": "lexisSkills.clearFilter",
-          "when": "false"
-        }
-      ],
-      "view/title": [
-        {
-          "command": "lexisSkills.filterSkills",
-          "when": "view == skillsExplorer && !lexisSkills.filterActive",
-          "group": "navigation@1"
-        },
-        {
-          "command": "lexisSkills.clearFilter",
-          "when": "view == skillsExplorer && lexisSkills.filterActive",
-          "group": "navigation@1"
-        },
-        {
-          "command": "lexisSkills.refreshSkills",
-          "when": "view == skillsExplorer",
-          "group": "navigation@2"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "lexisSkills.openSkill",
-          "when": "view == skillsExplorer",
-          "group": "inline"
+          "name": "Skills",
+          "type": "webview"
         }
       ]
     }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
-    "watch": "npm run compile -- --watch",
+    "compile": "npm run compile:extension && npm run compile:webview",
+    "compile:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "compile:webview": "cd webview-ui && npm run build",
+    "watch": "concurrently \"npm run watch:extension\" \"npm run watch:webview\"",
+    "watch:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
+    "watch:webview": "cd webview-ui && npm run watch",
     "pretest": "npm run compile",
-    "package": "vsce package"
+    "package": "vsce package",
+    "install:all": "npm install && cd webview-ui && npm install"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^2.22.0",
+    "concurrently": "^8.2.0",
     "esbuild": "^0.19.0",
     "typescript": "^5.3.0"
   }
