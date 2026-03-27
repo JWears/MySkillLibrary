@@ -1,3 +1,10 @@
+---
+title: Regional Translation Workflow
+category: localization
+version: 1.0.0
+tags: [resx, i18n, translations, angular]
+---
+
 # Guardrail: Regional Translation Workflow & Conventions
 
 ## Purpose

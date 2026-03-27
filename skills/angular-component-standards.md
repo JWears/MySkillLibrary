@@ -1,3 +1,10 @@
+---
+title: Angular Component Standards
+category: architecture
+version: 1.0.0
+tags: [angular, components, best-practices, typescript]
+---
+
 # Guardrail: Angular Component Standards
 
 ## Purpose

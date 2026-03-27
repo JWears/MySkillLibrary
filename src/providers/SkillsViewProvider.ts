@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { Skill, WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
+import { Skill, SkillCategory, categoryIcons, WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
+import { parseSkillFrontmatter } from '../utils/frontmatterParser';
 
 /**
  * Provides the skills webview for the sidebar
@@ -88,10 +89,19 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
                     const stat = fs.statSync(filePath);
 
                     if (stat.isFile()) {
+                        // Read file and parse frontmatter
+                        const content = fs.readFileSync(filePath, 'utf8');
+                        const { metadata } = parseSkillFrontmatter(content);
+
                         skills.push({
                             id: file,
-                            name: this._formatSkillName(file),
-                            path: filePath
+                            // Use metadata title or fallback to formatted filename
+                            name: metadata.title ?? this._formatSkillName(file),
+                            path: filePath,
+                            // Use metadata or defaults
+                            category: this._validateCategory(metadata.category),
+                            version: metadata.version,
+                            tags: metadata.tags ?? []
                         });
                     }
                 }
@@ -105,7 +115,20 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
     }
 
     /**
-     * Filter skills by search query
+     * Validate category string and return valid SkillCategory or 'custom'
+     */
+    private _validateCategory(category: string | undefined): SkillCategory {
+        // Use categoryIcons keys as source of truth for valid categories
+        const validCategories = Object.keys(categoryIcons) as SkillCategory[];
+        
+        if (category && validCategories.includes(category as SkillCategory)) {
+            return category as SkillCategory;
+        }
+        return 'custom';
+    }
+
+    /**
+     * Filter skills by search query (name, tags, category)
      */
     private _searchSkills(query: string): Skill[] {
         const skills = this._loadSkills();
@@ -114,9 +137,21 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         }
 
         const lowerQuery = query.toLowerCase();
-        return skills.filter(skill =>
-            skill.name.toLowerCase().includes(lowerQuery)
-        );
+        return skills.filter(skill => {
+            // Search in name
+            if (skill.name.toLowerCase().includes(lowerQuery)) {
+                return true;
+            }
+            // Search in category
+            if (skill.category?.toLowerCase().includes(lowerQuery)) {
+                return true;
+            }
+            // Search in tags
+            if (skill.tags?.some(tag => tag.toLowerCase().includes(lowerQuery))) {
+                return true;
+            }
+            return false;
+        });
     }
 
     /**

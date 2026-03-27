@@ -1,3 +1,10 @@
+---
+title: Code Review Checklist
+category: code-quality
+version: 1.0.0
+tags: [code-review, pr, quality, best-practices]
+---
+
 # Guardrail: Code Review Checklist
 
 ## Purpose

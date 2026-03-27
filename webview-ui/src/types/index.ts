@@ -1,4 +1,37 @@
 /**
+ * Skill categories for organization
+ */
+export type SkillCategory =
+    | 'localization'
+    | 'testing'
+    | 'security'
+    | 'architecture'
+    | 'performance'
+    | 'code-quality'
+    | 'devops'
+    | 'documentation'
+    | 'debugging'
+    | 'refactoring'
+    | 'custom';
+
+/**
+ * Map categories to VS Code codicon names
+ */
+export const categoryIcons: Record<SkillCategory, string> = {
+    'localization': 'globe',
+    'testing': 'beaker',
+    'security': 'shield',
+    'architecture': 'server',
+    'performance': 'dashboard',
+    'code-quality': 'checklist',
+    'devops': 'gear',
+    'documentation': 'book',
+    'debugging': 'bug',
+    'refactoring': 'tools',
+    'custom': 'file-text'
+};
+
+/**
  * Represents a skill item
  */
 export interface Skill {
@@ -6,6 +39,9 @@ export interface Skill {
     name: string;
     path: string;
     description?: string;
+    category?: SkillCategory;
+    version?: string;
+    tags?: string[];
 }
 
 /**

@@ -60,10 +60,11 @@ body {
 /* Individual skill item */
 .skill-item {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
     cursor: pointer;
+    border-radius: 4px;
     transition: background-color 0.1s ease;
 }
 
@@ -76,15 +77,60 @@ body {
     outline-offset: -1px;
 }
 
+/* Skill header with icon and name */
+.skill-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .skill-icon {
-    color: var(--vscode-icon-foreground);
+    font-size: 16px;
+    color: var(--vscode-symbolIcon-fileForeground);
     flex-shrink: 0;
 }
 
 .skill-name {
+    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: var(--vscode-foreground);
+}
+
+/* Metadata line (category, version) */
+.skill-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 24px;
+    font-size: 11px;
+    color: var(--vscode-descriptionForeground);
+}
+
+.skill-category {
+    text-transform: capitalize;
+}
+
+.skill-version {
+    opacity: 0.8;
+}
+
+/* Tags */
+.skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: 24px;
+    margin-top: 2px;
+}
+
+.skill-tag {
+    padding: 1px 6px;
+    font-size: 10px;
+    border-radius: 3px;
+    background: var(--vscode-badge-background);
+    color: var(--vscode-badge-foreground);
 }
 
 /* Loading state */
