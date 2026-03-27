@@ -58,7 +58,7 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
 
             case 'openSkill':
                 const uri = vscode.Uri.file(message.skillPath);
-                await vscode.commands.executeCommand('markdown.showPreview', uri);
+                await vscode.commands.executeCommand('vscode.open', uri); // not preview but full file view
                 break;
         }
     }
@@ -146,24 +146,24 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         const nonce = this._getNonce();
 
         return `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="
-        default-src 'none';
-        style-src ${webview.cspSource} 'unsafe-inline';
-        script-src 'nonce-${nonce}';
-        font-src ${webview.cspSource};
-    ">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="${styleUri}">
-    <title>Skills Library</title>
-</head>
-<body>
-    <div id="root"></div>
-    <script type="module" nonce="${nonce}" src="${scriptUri}"></script>
-</body>
-</html>`;
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta http-equiv="Content-Security-Policy" content="
+                        default-src 'none';
+                        style-src ${webview.cspSource} 'unsafe-inline';
+                        script-src 'nonce-${nonce}';
+                        font-src ${webview.cspSource};
+                    ">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <link rel="stylesheet" href="${styleUri}">
+                    <title>Skills Library</title>
+                </head>
+                <body>
+                    <div id="root"></div>
+                    <script type="module" nonce="${nonce}" src="${scriptUri}"></script>
+                </body>
+                </html>`;
     }
 
     /**
