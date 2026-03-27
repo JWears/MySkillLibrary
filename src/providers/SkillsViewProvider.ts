@@ -1,20 +1,34 @@
 import * as vscode from 'vscode';
-import * as fs from 'fs';
-import * as path from 'path';
-import { Skill, SkillCategory, categoryIcons, WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
-import { parseSkillFrontmatter } from '../utils/frontmatterParser';
+import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
+import { MessageRouter, SkillsService, StorageService } from '../services';
 
 /**
  * Provides the skills webview for the sidebar
+ * 
+ * This provider is now slim - it only handles:
+ * - Webview setup and configuration
+ * - HTML generation
+ * - Message routing (delegated to MessageRouter)
+ * 
+ * All business logic lives in services:
+ * - SkillsService: loading and searching skills
+ * - StorageService: persisting favorites, recents
+ * - MessageRouter: routing messages to services
  */
 export class SkillsViewProvider implements vscode.WebviewViewProvider {
     public static readonly viewType = 'skillsExplorer';
 
     private _view?: vscode.WebviewView;
-    private _skillsPath: string;
+    private _messageRouter: MessageRouter;
 
-    constructor(private readonly _extensionUri: vscode.Uri) {
-        this._skillsPath = path.join(_extensionUri.fsPath, 'skills');
+    constructor(
+        private readonly _extensionUri: vscode.Uri,
+        context: vscode.ExtensionContext
+    ) {
+        // Initialize services
+        const skillsService = new SkillsService(_extensionUri.fsPath);
+        const storageService = new StorageService(context);
+        this._messageRouter = new MessageRouter(skillsService, storageService);
     }
 
     /**
@@ -36,32 +50,21 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         // Set HTML content
         webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
 
-        // Handle messages from webview
+        // Handle messages from webview - delegate to MessageRouter
         webviewView.webview.onDidReceiveMessage(
-            (message: WebviewToExtensionMessage) => this._handleMessage(message)
+            async (message: WebviewToExtensionMessage) => {
+                const response = await this._messageRouter.handleMessage(message);
+                
+                // Send response(s) back to webview
+                if (response) {
+                    if (Array.isArray(response)) {
+                        response.forEach(msg => this._sendMessage(msg));
+                    } else {
+                        this._sendMessage(response);
+                    }
+                }
+            }
         );
-    }
-
-    /**
-     * Handle incoming messages from the webview
-     */
-    private async _handleMessage(message: WebviewToExtensionMessage): Promise<void> {
-        switch (message.command) {
-            case 'requestSkills':
-                const skills = this._loadSkills();
-                this._sendMessage({ command: 'updateSkills', skills });
-                break;
-
-            case 'searchSkills':
-                const filtered = this._searchSkills(message.query);
-                this._sendMessage({ command: 'updateSkills', skills: filtered });
-                break;
-
-            case 'openSkill':
-                const uri = vscode.Uri.file(message.skillPath);
-                await vscode.commands.executeCommand('vscode.open', uri); // not preview but full file view
-                break;
-        }
     }
 
     /**
@@ -69,100 +72,6 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
      */
     private _sendMessage(message: ExtensionToWebviewMessage): void {
         this._view?.webview.postMessage(message);
-    }
-
-    /**
-     * Load all skills from the skills folder
-     */
-    private _loadSkills(): Skill[] {
-        if (!fs.existsSync(this._skillsPath)) {
-            return [];
-        }
-
-        try {
-            const files = fs.readdirSync(this._skillsPath);
-            const skills: Skill[] = [];
-
-            for (const file of files) {
-                if (file.endsWith('.md')) {
-                    const filePath = path.join(this._skillsPath, file);
-                    const stat = fs.statSync(filePath);
-
-                    if (stat.isFile()) {
-                        // Read file and parse frontmatter
-                        const content = fs.readFileSync(filePath, 'utf8');
-                        const { metadata } = parseSkillFrontmatter(content);
-
-                        skills.push({
-                            id: file,
-                            // Use metadata title or fallback to formatted filename
-                            name: metadata.title ?? this._formatSkillName(file),
-                            path: filePath,
-                            // Use metadata or defaults
-                            category: this._validateCategory(metadata.category),
-                            version: metadata.version,
-                            tags: metadata.tags ?? []
-                        });
-                    }
-                }
-            }
-
-            return skills.sort((a, b) => a.name.localeCompare(b.name));
-        } catch (error) {
-            console.error('Error loading skills:', error);
-            return [];
-        }
-    }
-
-    /**
-     * Validate category string and return valid SkillCategory or 'custom'
-     */
-    private _validateCategory(category: string | undefined): SkillCategory {
-        // Use categoryIcons keys as source of truth for valid categories
-        const validCategories = Object.keys(categoryIcons) as SkillCategory[];
-        
-        if (category && validCategories.includes(category as SkillCategory)) {
-            return category as SkillCategory;
-        }
-        return 'custom';
-    }
-
-    /**
-     * Filter skills by search query (name, tags, category)
-     */
-    private _searchSkills(query: string): Skill[] {
-        const skills = this._loadSkills();
-        if (!query.trim()) {
-            return skills;
-        }
-
-        const lowerQuery = query.toLowerCase();
-        return skills.filter(skill => {
-            // Search in name
-            if (skill.name.toLowerCase().includes(lowerQuery)) {
-                return true;
-            }
-            // Search in category
-            if (skill.category?.toLowerCase().includes(lowerQuery)) {
-                return true;
-            }
-            // Search in tags
-            if (skill.tags?.some(tag => tag.toLowerCase().includes(lowerQuery))) {
-                return true;
-            }
-            return false;
-        });
-    }
-
-    /**
-     * Format filename to display name
-     */
-    private _formatSkillName(filename: string): string {
-        return filename
-            .replace('.md', '')
-            .split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
     }
 
     /**

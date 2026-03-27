@@ -39,8 +39,21 @@ body {
     flex-shrink: 0;
 }
 
-.search-box .search-input {
-    width: 100%;
+/* Search row with favorites toggle */
+.search-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.search-row .search-input {
+    flex: 1;
+}
+
+.favorites-filter-btn {
+    flex-shrink: 0;
+    min-width: 28px;
+    padding: 4px 6px;
 }
 
 /* Content area */
@@ -91,11 +104,36 @@ body {
 }
 
 .skill-name {
+    flex: 1;
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--vscode-foreground);
+}
+
+/* Favorite button */
+.favorite-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--vscode-foreground);
+    opacity: 0.4;
+    transition: opacity 0.1s ease;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.favorite-btn:hover {
+    opacity: 1;
+}
+
+.favorite-btn.is-favorite {
+    opacity: 1;
+    color: var(--vscode-charts-yellow, #cca700);
 }
 
 /* Metadata line (category, version) */

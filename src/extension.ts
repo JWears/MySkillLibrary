@@ -6,7 +6,7 @@ import { createProviders } from './providers';
 export function activate(context: vscode.ExtensionContext) {
     bootstrap(context, {
         commands,
-        webviewProviders: createProviders(context.extensionUri)
+        webviewProviders: createProviders(context.extensionUri, context)
     });
 }
 

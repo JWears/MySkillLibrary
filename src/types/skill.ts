@@ -57,6 +57,7 @@ export interface Skill {
  */
 export type ExtensionToWebviewMessage =
     | { command: 'updateSkills'; skills: Skill[] }
+    | { command: 'updateFavorites'; favorites: string[] }
     | { command: 'setLoading'; isLoading: boolean }
     | { command: 'showError'; error: string };
 
@@ -66,4 +67,6 @@ export type ExtensionToWebviewMessage =
 export type WebviewToExtensionMessage =
     | { command: 'requestSkills' }
     | { command: 'searchSkills'; query: string }
-    | { command: 'openSkill'; skillPath: string };
+    | { command: 'openSkill'; skillPath: string }
+    | { command: 'requestFavorites' }
+    | { command: 'toggleFavorite'; skillId: string };

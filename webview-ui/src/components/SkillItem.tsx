@@ -1,4 +1,5 @@
 import { Skill, SkillCategory, categoryIcons } from '../types';
+import { FavoriteButton } from './FavoriteButton';
 
 /**
  * Props for SkillItem component
@@ -6,6 +7,8 @@ import { Skill, SkillCategory, categoryIcons } from '../types';
 interface SkillItemProps {
     skill: Skill;
     onClick: () => void;
+    isFavorite: boolean;
+    onToggleFavorite: () => void;
 }
 
 /**
@@ -22,10 +25,11 @@ const getCategoryIcon = (category?: SkillCategory): string => {
  * Displays:
  * - Category icon (dynamic based on category)
  * - Skill name
+ * - Favorite button
  * - Category label and version
  * - Tags (if present)
  */
-export const SkillItem = ({ skill, onClick }: SkillItemProps) => {
+export const SkillItem = ({ skill, onClick, isFavorite, onToggleFavorite }: SkillItemProps) => {
     const category = skill.category ?? 'custom';
     
     return (
@@ -33,6 +37,7 @@ export const SkillItem = ({ skill, onClick }: SkillItemProps) => {
             <div className="skill-header">
                 <span className={`skill-icon ${getCategoryIcon(skill.category)}`} />
                 <span className="skill-name">{skill.name}</span>
+                <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
             </div>
             
             <div className="skill-meta">

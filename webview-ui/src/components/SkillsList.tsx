@@ -7,48 +7,44 @@ import { SkillItem } from './SkillItem';
 interface SkillsListProps {
     skills: Skill[];
     onSkillClick: (skillPath: string) => void;
+    isFavorite: (skillId: string) => boolean;
+    onToggleFavorite: (skillId: string) => void;
+    showFavoritesOnly: boolean;
 }
 
 /**
- * List of skills with empty state handling
- * 
- * React Concept: Rendering Lists
- * - Use JavaScript's .map() method
- * - Each item MUST have a unique "key" prop
- * - key helps React track which items changed
- * - Similar to Angular's *ngFor with trackBy
+ * List of skills with favorites filtering and empty state handling
  */
-export const SkillsList = ({ skills, onSkillClick }: SkillsListProps) => {
-    /**
-     * React Concept: Conditional Rendering
-     * - Use JavaScript expressions, not directives
-     * - && operator: render if condition is true
-     * - Ternary: condition ? ifTrue : ifFalse
-     * - Similar to Angular's *ngIf but with plain JS
-     */
-    if (skills.length === 0) {
+export const SkillsList = ({ 
+    skills, 
+    onSkillClick,
+    isFavorite,
+    onToggleFavorite,
+    showFavoritesOnly
+}: SkillsListProps) => {
+    // Filter to favorites only if enabled
+    const displayedSkills = showFavoritesOnly
+        ? skills.filter(skill => isFavorite(skill.id))
+        : skills;
+
+    if (displayedSkills.length === 0) {
         return (
             <div className="empty-state">
-                <span className="codicon codicon-info" />
-                <p>No skills found</p>
+                <span className={`codicon codicon-${showFavoritesOnly ? 'star-empty' : 'info'}`} />
+                <p>{showFavoritesOnly ? 'No favorite skills yet' : 'No skills found'}</p>
             </div>
         );
     }
 
     return (
         <ul className="skills-list">
-            {/**
-             * .map() transforms each skill into a SkillItem component
-             * 
-             * key={skill.id} is REQUIRED - React uses it to:
-             * - Track which items were added/removed/reordered
-             * - Optimize re-renders (like Angular's trackBy)
-             */}
-            {skills.map((skill) => (
+            {displayedSkills.map((skill) => (
                 <SkillItem
                     key={skill.id}
                     skill={skill}
                     onClick={() => onSkillClick(skill.path)}
+                    isFavorite={isFavorite(skill.id)}
+                    onToggleFavorite={() => onToggleFavorite(skill.id)}
                 />
             ))}
         </ul>
