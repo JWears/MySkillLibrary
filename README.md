@@ -83,33 +83,70 @@ Once you have a skill open, you can attach it to your Copilot Chat conversation:
 
 ## Development
 
+### Prerequisites
+- Node.js 18+
+- VS Code 1.85+
+
+### Setup
 ```bash
-# Install dependencies
-npm install
-
-# Compile TypeScript
-npm run compile
-
-# Watch mode (auto-recompile)
-npm run watch
-
-# Package extension
-npm run package
+npm install                    # Extension dependencies
+cd webview-ui && npm install   # React webview dependencies
 ```
 
-### Testing Locally
+### Build & Run
+```bash
+npm run compile                # Build extension + webview
+npm run watch                  # Watch mode (extension only)
+cd webview-ui && npm run dev   # Webview dev server (hot reload)
+```
 
-1. Press `F5` in VS Code to launch Extension Development Host
-2. The extension will be active in the new window
-3. Look for the Lexis Skills icon in the Activity Bar
+Press `F5` in VS Code to launch Extension Development Host.
 
-## Roadmap
+### Testing
+```bash
+cd webview-ui && npm test           # Watch mode
+cd webview-ui && npm test -- --run  # Single run
+cd webview-ui && npm test -- --coverage
+```
 
-- [ ] Search/filter skills
-- [ ] Categories and folders
-- [ ] Personal skills storage
-- [ ] Favorites
-- [ ] Remote skills database
+### Package
+```bash
+npm run package   # Creates .vsix file
+```
+
+## Architecture
+
+```
+src/                          webview-ui/src/
+├── services/                 ├── hooks/
+│   ├── SkillsService.ts     │   ├── useSkills.ts
+│   ├── StorageService.ts    │   └── useFavorites.ts
+│   └── MessageRouter.ts     ├── components/
+├── providers/                │   ├── SkillsList.tsx
+│   └── SkillsViewProvider.ts│   ├── SkillItem.tsx
+└── types/skill.ts            │   └── SearchBox.tsx
+                              └── App.tsx
+```
+
+**Extension ↔ Webview Communication**: `postMessage` with typed command objects.
+
+## Adding Skills
+
+1. Create `skills/my-skill.md` with frontmatter:
+```markdown
+---
+category: testing
+tags: [unit-tests, jest]
+version: 1.0.0
+---
+# My Skill Title
+Content here...
+```
+
+2. Rebuild: `npm run compile`
+
+### Valid Categories
+`localization` | `testing` | `security` | `performance` | `architecture` | `code-quality` | `devops` | `documentation` | `debugging` | `refactoring`
 
 ## License
 
