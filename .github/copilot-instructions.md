@@ -266,11 +266,57 @@ try {
 }
 ```
 
-### Testing Requirements
-- Unit tests for all service methods
-- Integration tests for TreeView provider
-- Mock VS Code API using @vscode/test-electron
-- Minimum 80% code coverage for services
+### Testing Strategy
+
+#### Current Approach: Webview UI Testing (Vitest + React Testing Library)
+The webview React UI is tested using **Vitest** with **React Testing Library**:
+
+```bash
+cd webview-ui && npm test        # Watch mode
+cd webview-ui && npm test -- --run  # Single run
+cd webview-ui && npm test -- --coverage  # With coverage
+```
+
+**Test file location:** `webview-ui/src/**/*.test.{ts,tsx}`
+
+**Test principles:**
+- Test **behavior**, not implementation details (avoid CSS class assertions)
+- Use `rerender()` to test both branches in one test case
+- Mock VS Code API via `webview-ui/src/test/setup.ts`
+- Keep tests lean - combine related assertions, remove redundant negative tests
+- Test user-visible outcomes: rendered text, accessibility attributes, callback invocations
+
+**Example pattern:**
+```typescript
+it('shows correct icon based on state', () => {
+    const { rerender } = render(<Component active={false} />);
+    expect(document.querySelector('.codicon-star-empty')).toBeInTheDocument();
+
+    rerender(<Component active={true} />);
+    expect(document.querySelector('.codicon-star-full')).toBeInTheDocument();
+});
+```
+
+#### Future: Extension Host Testing
+For testing the extension itself (services, commands, providers), use:
+- **@vscode/test-electron** - Runs tests in actual VS Code instance
+- **@vscode/test-cli** - Modern CLI for extension testing
+
+```typescript
+// Example extension test structure (future)
+import * as vscode from 'vscode';
+import { runTests } from '@vscode/test-electron';
+
+// Tests run inside VS Code with full API access
+```
+
+#### Testing Layers
+| Layer | Tool | Status |
+|-------|------|--------|
+| React Components | Vitest + RTL | ✅ Implemented |
+| React Hooks | Vitest + renderHook | ✅ Implemented |
+| Extension Services | @vscode/test-electron | 🔮 Future |
+| E2E Integration | @vscode/test-electron | 🔮 Future |
 
 ## Security Considerations
 
