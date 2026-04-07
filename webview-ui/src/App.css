@@ -224,5 +224,181 @@ body {
     opacity: 0.6;
 }
 
+/* Empty section (within collapsible) */
+.empty-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px;
+    color: var(--vscode-descriptionForeground);
+    font-size: 12px;
+}
+
+.empty-section .codicon {
+    font-size: 20px;
+    opacity: 0.5;
+}
+
+/* ========== Collapsible Section ========== */
+.collapsible-section {
+    border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.collapsible-section-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--vscode-sideBarSectionHeader-background);
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--vscode-sideBarSectionHeader-foreground);
+    text-align: left;
+}
+
+.collapsible-section-header:hover {
+    background: var(--vscode-list-hoverBackground);
+}
+
+.collapsible-section-title {
+    flex: 1;
+}
+
+.collapsible-section-count {
+    opacity: 0.7;
+    font-weight: normal;
+}
+
+.collapsible-section-content {
+    /* No extra styling needed */
+}
+
+/* ========== Skill Action Buttons ========== */
+.skill-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.skill-action-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--vscode-foreground);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+}
+
+.skill-item:hover .skill-action-btn {
+    opacity: 0.6;
+}
+
+.skill-action-btn:hover {
+    opacity: 1 !important;
+    background: var(--vscode-toolbar-hoverBackground);
+}
+
+.skill-action-btn--danger:hover {
+    color: var(--vscode-errorForeground);
+}
+
+/* Personal skill badge */
+.skill-badge {
+    padding: 1px 5px;
+    font-size: 9px;
+    border-radius: 3px;
+    background: var(--vscode-badge-background);
+    color: var(--vscode-badge-foreground);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+/* ========== Skill Form Panel ========== */
+.skill-form-panel {
+    border-bottom: 1px solid var(--vscode-panel-border);
+    background: var(--vscode-editor-background);
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.skill-form-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--vscode-sideBarSectionHeader-foreground);
+    background: var(--vscode-sideBarSectionHeader-background);
+}
+
+/* ========== Skill Form ========== */
+.skill-form {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--vscode-foreground);
+}
+
+.form-field vscode-text-field,
+.form-field vscode-dropdown,
+.form-field vscode-text-area {
+    width: 100%;
+}
+
+.form-error {
+    font-size: 11px;
+    color: var(--vscode-errorForeground);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--vscode-panel-border);
+}
+
+/* ========== Add Button in Search ========== */
+.add-skill-btn {
+    flex-shrink: 0;
+    min-width: 28px;
+    padding: 4px 6px;
+}
+
 /* Codicon icon font - provided by VS Code */
 /* These classes work because the extension provides the font */

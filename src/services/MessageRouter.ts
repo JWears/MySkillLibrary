@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
-import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
+import { WebviewToExtensionMessage, ExtensionToWebviewMessage, Skill, PersonalSkillInput } from '../types';
 import { SkillsService } from './SkillsService';
 import { StorageService } from './StorageService';
+import { PersonalSkillsService } from './PersonalSkillsService';
+import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from '../providers/PersonalSkillDocumentProvider';
 
 /**
  * Routes messages from webview to appropriate services
@@ -12,10 +14,21 @@ import { StorageService } from './StorageService';
  * Each message type is handled by delegating to the appropriate service.
  */
 export class MessageRouter {
+    private _documentProvider?: PersonalSkillDocumentProvider;
+
     constructor(
         private readonly skillsService: SkillsService,
-        private readonly storageService: StorageService
+        private readonly storageService: StorageService,
+        private readonly personalSkillsService: PersonalSkillsService
     ) {}
+
+    /**
+     * Set the document provider for opening personal skills
+     * Called after registration in extension.ts
+     */
+    setDocumentProvider(provider: PersonalSkillDocumentProvider): void {
+        this._documentProvider = provider;
+    }
 
     /**
      * Handle an incoming message from the webview
@@ -35,11 +48,27 @@ export class MessageRouter {
                 await this._handleOpenSkill(message.skillPath);
                 return null; // No response needed
 
+            case 'openPersonalSkill':
+                await this._handleOpenPersonalSkill(message.skillId);
+                return null; // No response needed
+
             case 'requestFavorites':
                 return this._handleRequestFavorites();
 
             case 'toggleFavorite':
                 return this._handleToggleFavorite(message.skillId);
+
+            case 'requestPersonalSkills':
+                return this._handleRequestPersonalSkills();
+
+            case 'createPersonalSkill':
+                return this._handleCreatePersonalSkill(message.skill);
+
+            case 'updatePersonalSkill':
+                return this._handleUpdatePersonalSkill(message.skill);
+
+            case 'deletePersonalSkill':
+                return this._handleDeletePersonalSkill(message.skillId);
 
             default:
                 console.warn('Unknown message command:', (message as any).command);
@@ -78,6 +107,30 @@ export class MessageRouter {
     }
 
     /**
+     * Handle opening a personal skill (virtual document)
+     */
+    private async _handleOpenPersonalSkill(skillId: string): Promise<void> {
+        if (!this._documentProvider) {
+            vscode.window.showErrorMessage('Personal skill preview not available');
+            return;
+        }
+
+        const skill = this.personalSkillsService.getById(skillId);
+        if (!skill) {
+            vscode.window.showErrorMessage('Personal skill not found');
+            return;
+        }
+
+        const uri = this._documentProvider.createUri(skillId, skill.name);
+        
+        // Open as markdown preview
+        await vscode.commands.executeCommand('markdown.showPreview', uri);
+        
+        // Track in recents
+        this.storageService.addRecent(skillId);
+    }
+
+    /**
      * Handle request for favorites
      */
     private _handleRequestFavorites(): ExtensionToWebviewMessage {
@@ -91,5 +144,48 @@ export class MessageRouter {
     private _handleToggleFavorite(skillId: string): ExtensionToWebviewMessage {
         const favorites = this.storageService.toggleFavorite(skillId);
         return { command: 'updateFavorites', favorites };
+    }
+
+    // ========== Personal Skills CRUD ==========
+
+    /**
+     * Handle request for all personal skills
+     */
+    private _handleRequestPersonalSkills(): ExtensionToWebviewMessage {
+        const skills = this.personalSkillsService.getAll();
+        return { command: 'updatePersonalSkills', skills };
+    }
+
+    /**
+     * Handle creating a new personal skill
+     */
+    private _handleCreatePersonalSkill(
+        skill: PersonalSkillInput
+    ): ExtensionToWebviewMessage {
+        this.personalSkillsService.create(skill);
+        const skills = this.personalSkillsService.getAll();
+        return { command: 'updatePersonalSkills', skills };
+    }
+
+    /**
+     * Handle updating a personal skill
+     */
+    private _handleUpdatePersonalSkill(
+        skill: Skill
+    ): ExtensionToWebviewMessage {
+        this.personalSkillsService.update(skill);
+        const skills = this.personalSkillsService.getAll();
+        return { command: 'updatePersonalSkills', skills };
+    }
+
+    /**
+     * Handle deleting a personal skill
+     */
+    private async _handleDeletePersonalSkill(
+        skillId: string
+    ): Promise<ExtensionToWebviewMessage> {
+        await this.personalSkillsService.delete(skillId);
+        const skills = this.personalSkillsService.getAll();
+        return { command: 'updatePersonalSkills', skills };
     }
 }

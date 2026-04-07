@@ -17,7 +17,8 @@ describe('App', () => {
         isLoading: false,
         error: null,
         handleSearch: vi.fn(),
-        handleSkillClick: vi.fn()
+        handleSkillClick: vi.fn(),
+        handlePersonalSkillClick: vi.fn()
     };
 
     const defaultFavoritesReturn = {

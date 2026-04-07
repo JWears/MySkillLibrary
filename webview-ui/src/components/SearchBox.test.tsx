@@ -5,7 +5,8 @@ describe('SearchBox', () => {
     const defaultProps = {
         onSearch: vi.fn(),
         showFavoritesOnly: false,
-        onToggleFavoritesFilter: vi.fn()
+        onToggleFavoritesFilter: vi.fn(),
+        onAddClick: vi.fn()
     };
 
     beforeEach(() => {

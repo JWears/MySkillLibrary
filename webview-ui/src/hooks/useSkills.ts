@@ -29,6 +29,13 @@ export function useSkills() {
         vscode.postMessage({ command: 'openSkill', skillPath });
     }, []);
 
+    /**
+     * Open a personal skill (virtual document preview)
+     */
+    const handlePersonalSkillClick = useCallback((skillId: string) => {
+        vscode.postMessage({ command: 'openPersonalSkill', skillId });
+    }, []);
+
     // useEffect: Run side effects (like ngOnInit + ngOnDestroy combined)
     // Empty dependency array [] means "run once on mount"
     useEffect(() => {
@@ -73,6 +80,7 @@ export function useSkills() {
         isLoading,
         error,
         handleSearch,
-        handleSkillClick
+        handleSkillClick,
+        handlePersonalSkillClick
     };
 }

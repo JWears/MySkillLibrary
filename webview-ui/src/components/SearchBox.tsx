@@ -13,16 +13,19 @@ interface SearchBoxProps {
     showFavoritesOnly: boolean;
     /** Callback to toggle favorites filter */
     onToggleFavoritesFilter: () => void;
+    /** Callback when add button is clicked */
+    onAddClick: () => void;
 }
 
 /**
- * Search input component with favorites filter toggle
+ * Search input component with favorites filter and add button
  */
 export const SearchBox = ({ 
     onSearch, 
     placeholder = 'Search skills...',
     showFavoritesOnly,
-    onToggleFavoritesFilter
+    onToggleFavoritesFilter,
+    onAddClick
 }: SearchBoxProps) => {
     const [value, setValue] = useState('');
 
@@ -51,6 +54,14 @@ export const SearchBox = ({
                     className="favorites-filter-btn"
                 >
                     <span className={`codicon ${showFavoritesOnly ? 'codicon-star-full' : 'codicon-star-empty'}`} />
+                </VSCodeButton>
+                <VSCodeButton
+                    appearance="secondary"
+                    onClick={onAddClick}
+                    title="Add new personal skill"
+                    className="add-skill-btn"
+                >
+                    <span className="codicon codicon-add" />
                 </VSCodeButton>
             </div>
         </div>

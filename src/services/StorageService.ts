@@ -32,6 +32,9 @@ export class StorageService {
 
     /**
      * Check if a skill is favorited
+     * 
+     * TODO: Currently unused on extension side - favorites state
+     * is sent to webview which tracks it in React state
      */
     isFavorite(skillId: string): boolean {
         return this.getFavorites().includes(skillId);
@@ -57,6 +60,9 @@ export class StorageService {
 
     /**
      * Add a skill to favorites
+     * 
+     * TODO: Currently unused - toggleFavorite() is used instead
+     * May be useful for bulk import or API sync in v4
      */
     addFavorite(skillId: string): string[] {
         const favorites = this.getFavorites();
@@ -69,6 +75,9 @@ export class StorageService {
 
     /**
      * Remove a skill from favorites
+     * 
+     * TODO: Currently unused - toggleFavorite() is used instead
+     * May be useful for bulk operations or cleanup
      */
     removeFavorite(skillId: string): string[] {
         const favorites = this.getFavorites().filter(id => id !== skillId);
@@ -76,10 +85,14 @@ export class StorageService {
         return favorites;
     }
 
-    // ========== Recents (Future Use) ==========
+    // ========== Recents ==========
+    // TODO: Future feature - recents are tracked via addRecent() but never displayed
+    // Need to add UI section for "Recently Viewed" skills. See ROADMAP.md v2 backlog.
 
     /**
      * Get recently viewed skill IDs
+     * 
+     * TODO: Currently unused - no UI to display recents yet
      */
     getRecents(): string[] {
         return this.context.globalState.get<string[]>(STORAGE_KEYS.RECENTS, []);
@@ -98,6 +111,8 @@ export class StorageService {
 
     /**
      * Clear all recents
+     * 
+     * TODO: Currently unused - will be needed when recents UI is added
      */
     clearRecents(): void {
         this.context.globalState.update(STORAGE_KEYS.RECENTS, []);

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
-import { MessageRouter, SkillsService, StorageService } from '../services';
+import { MessageRouter, SkillsService, StorageService, PersonalSkillsService } from '../services';
+import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from './PersonalSkillDocumentProvider';
 
 /**
  * Provides the skills webview for the sidebar
@@ -13,6 +14,7 @@ import { MessageRouter, SkillsService, StorageService } from '../services';
  * All business logic lives in services:
  * - SkillsService: loading and searching skills
  * - StorageService: persisting favorites, recents
+ * - PersonalSkillsService: CRUD for personal skills
  * - MessageRouter: routing messages to services
  */
 export class SkillsViewProvider implements vscode.WebviewViewProvider {
@@ -20,6 +22,7 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
 
     private _view?: vscode.WebviewView;
     private _messageRouter: MessageRouter;
+    private _documentProvider: PersonalSkillDocumentProvider;
 
     constructor(
         private readonly _extensionUri: vscode.Uri,
@@ -28,7 +31,22 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         // Initialize services
         const skillsService = new SkillsService(_extensionUri.fsPath);
         const storageService = new StorageService(context);
-        this._messageRouter = new MessageRouter(skillsService, storageService);
+        const personalSkillsService = new PersonalSkillsService(context);
+        this._messageRouter = new MessageRouter(skillsService, storageService, personalSkillsService);
+
+        // Register virtual document provider for personal skills
+        // NOTE: Registered here (not in bootstrap) because it's tightly coupled
+        // to this provider and shares the personalSkillsService instance
+        this._documentProvider = new PersonalSkillDocumentProvider(personalSkillsService);
+        context.subscriptions.push(
+            vscode.workspace.registerTextDocumentContentProvider(
+                PERSONAL_SKILL_SCHEME,
+                this._documentProvider
+            )
+        );
+
+        // Connect document provider to message router
+        this._messageRouter.setDocumentProvider(this._documentProvider);
     }
 
     /**
