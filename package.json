@@ -2,8 +2,13 @@
   "name": "lexis-skills-library",
   "displayName": "Lexis Skills Library",
   "description": "A centralized library of reusable AI prompts and coding standards for LexisNexis developers",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "lexisnexis",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "webview-ui"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -37,19 +42,34 @@
           "type": "webview"
         }
       ]
+    },
+    "configuration": {
+      "title": "Lexis Skills Library",
+      "properties": {
+        "lexisSkills.apiBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:7071/api",
+          "description": "Base URL for the Skills API backend (Azure Functions endpoint)"
+        }
+      }
     }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "npm run compile:extension && npm run compile:webview",
+    "compile": "npm run compile:types && npm run compile:extension && npm run compile:webview",
+    "compile:types": "cd packages/shared-types && npm run build",
     "compile:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
     "compile:webview": "cd webview-ui && npm run build",
-    "watch": "concurrently \"npm run watch:extension\" \"npm run watch:webview\"",
+    "compile:api": "cd packages/api && npm run build",
+    "watch": "concurrently \"npm run watch:types\" \"npm run watch:extension\" \"npm run watch:webview\"",
+    "watch:types": "cd packages/shared-types && npm run watch",
     "watch:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
     "watch:webview": "cd webview-ui && npm run watch",
+    "watch:api": "cd packages/api && npm run watch",
+    "start:api": "cd packages/api && npm start",
     "pretest": "npm run compile",
     "package": "vsce package",
-    "install:all": "npm install && cd webview-ui && npm install"
+    "install:all": "npm install"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

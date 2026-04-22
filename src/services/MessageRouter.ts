@@ -115,7 +115,7 @@ export class MessageRouter {
             return;
         }
 
-        const skill = this.personalSkillsService.getById(skillId);
+        const skill = await this.personalSkillsService.getById(skillId);
         if (!skill) {
             vscode.window.showErrorMessage('Personal skill not found');
             return;
@@ -151,30 +151,30 @@ export class MessageRouter {
     /**
      * Handle request for all personal skills
      */
-    private _handleRequestPersonalSkills(): ExtensionToWebviewMessage {
-        const skills = this.personalSkillsService.getAll();
+    private async _handleRequestPersonalSkills(): Promise<ExtensionToWebviewMessage> {
+        const skills = await this.personalSkillsService.getAll();
         return { command: 'updatePersonalSkills', skills };
     }
 
     /**
      * Handle creating a new personal skill
      */
-    private _handleCreatePersonalSkill(
+    private async _handleCreatePersonalSkill(
         skill: PersonalSkillInput
-    ): ExtensionToWebviewMessage {
-        this.personalSkillsService.create(skill);
-        const skills = this.personalSkillsService.getAll();
+    ): Promise<ExtensionToWebviewMessage> {
+        await this.personalSkillsService.create(skill);
+        const skills = await this.personalSkillsService.getAll();
         return { command: 'updatePersonalSkills', skills };
     }
 
     /**
      * Handle updating a personal skill
      */
-    private _handleUpdatePersonalSkill(
+    private async _handleUpdatePersonalSkill(
         skill: Skill
-    ): ExtensionToWebviewMessage {
-        this.personalSkillsService.update(skill);
-        const skills = this.personalSkillsService.getAll();
+    ): Promise<ExtensionToWebviewMessage> {
+        await this.personalSkillsService.update(skill);
+        const skills = await this.personalSkillsService.getAll();
         return { command: 'updatePersonalSkills', skills };
     }
 
@@ -185,7 +185,7 @@ export class MessageRouter {
         skillId: string
     ): Promise<ExtensionToWebviewMessage> {
         await this.personalSkillsService.delete(skillId);
-        const skills = this.personalSkillsService.getAll();
+        const skills = await this.personalSkillsService.getAll();
         return { command: 'updatePersonalSkills', skills };
     }
 }

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../types';
-import { MessageRouter, SkillsService, StorageService, PersonalSkillsService } from '../services';
+import { MessageRouter, SkillsService, StorageService, PersonalSkillsService, ApiService, AuthService, SyncService } from '../services';
 import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from './PersonalSkillDocumentProvider';
 
 /**
@@ -14,7 +14,10 @@ import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from './Personal
  * All business logic lives in services:
  * - SkillsService: loading and searching skills
  * - StorageService: persisting favorites, recents
- * - PersonalSkillsService: CRUD for personal skills
+ * - PersonalSkillsService: CRUD for personal skills (online-first with API)
+ * - ApiService: HTTP client for backend API
+ * - AuthService: User authentication and ID management
+ * - SyncService: Background sync of pending changes
  * - MessageRouter: routing messages to services
  */
 export class SkillsViewProvider implements vscode.WebviewViewProvider {
@@ -23,16 +26,33 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
     private _view?: vscode.WebviewView;
     private _messageRouter: MessageRouter;
     private _documentProvider: PersonalSkillDocumentProvider;
+    private _syncService: SyncService;
 
     constructor(
         private readonly _extensionUri: vscode.Uri,
         context: vscode.ExtensionContext
     ) {
-        // Initialize services
+        // Initialize services (v4: online-first architecture)
         const skillsService = new SkillsService(_extensionUri.fsPath);
         const storageService = new StorageService(context);
-        const personalSkillsService = new PersonalSkillsService(context);
+        
+        // Get API base URL from settings (falls back to local development)
+        const config = vscode.workspace.getConfiguration('lexisSkills');
+        const apiBaseUrl = config.get<string>('apiBaseUrl', 'http://localhost:7071/api');
+        
+        const apiService = new ApiService(apiBaseUrl);
+        const authService = new AuthService(context);
+        const personalSkillsService = new PersonalSkillsService(context, apiService, authService);
         this._messageRouter = new MessageRouter(skillsService, storageService, personalSkillsService);
+
+        // Start background sync service
+        this._syncService = new SyncService(
+            apiService, 
+            authService, 
+            personalSkillsService,
+            (status) => this._handleSyncStatusChanged(status)
+        );
+        context.subscriptions.push(this._syncService);
 
         // Register virtual document provider for personal skills
         // NOTE: Registered here (not in bootstrap) because it's tightly coupled
@@ -47,6 +67,15 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
 
         // Connect document provider to message router
         this._messageRouter.setDocumentProvider(this._documentProvider);
+    }
+
+    /**
+     * Handle sync status changes and notify webview
+     */
+    private _handleSyncStatusChanged(status: 'syncing' | 'synced' | 'error'): void {
+        if (this._view) {
+            this._sendMessage({ command: 'syncStatusChanged', status });
+        }
     }
 
     /**

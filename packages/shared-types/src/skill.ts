@@ -54,34 +54,24 @@ export interface Skill {
     isPersonal?: boolean;
     /** Full markdown content (for personal skills) */
     content?: string;
+    
+    // Database fields (v4)
+    /** User ID who created/owns this skill */
+    userId?: string;
+    /** Timestamp when created (ISO 8601) */
+    createdAt?: string;
+    /** Timestamp when last updated (ISO 8601) */
+    updatedAt?: string;
+    /** Whether this skill is publicly visible */
+    isPublic?: boolean;
+    /** Review/approval status for marketplace */
+    reviewStatus?: 'draft' | 'pending' | 'approved' | 'rejected';
+    /** Sync status (local state) */
+    syncStatus?: 'synced' | 'pending' | 'conflict' | 'error';
 }
 
 /**
- * Messages sent FROM extension TO webview
- */
-export type ExtensionToWebviewMessage =
-    | { command: 'updateSkills'; skills: Skill[] }
-    | { command: 'updateFavorites'; favorites: string[] }
-    | { command: 'updatePersonalSkills'; skills: Skill[] }
-    | { command: 'setLoading'; isLoading: boolean }
-    | { command: 'showError'; error: string };
-
-/**
  * Data required to create a new personal skill
+ * Omits fields that are auto-generated (id, path, isPersonal, database metadata)
  */
-export type PersonalSkillInput = Omit<Skill, 'id' | 'path' | 'isPersonal'>;
-
-/**
- * Messages sent FROM webview TO extension
- */
-export type WebviewToExtensionMessage =
-    | { command: 'requestSkills' }
-    | { command: 'searchSkills'; query: string }
-    | { command: 'openSkill'; skillPath: string }
-    | { command: 'openPersonalSkill'; skillId: string }
-    | { command: 'requestFavorites' }
-    | { command: 'toggleFavorite'; skillId: string }
-    | { command: 'requestPersonalSkills' }
-    | { command: 'createPersonalSkill'; skill: PersonalSkillInput }
-    | { command: 'updatePersonalSkill'; skill: Skill }
-    | { command: 'deletePersonalSkill'; skillId: string };
+export type PersonalSkillInput = Omit<Skill, 'id' | 'path' | 'isPersonal' | 'userId' | 'createdAt' | 'updatedAt' | 'syncStatus'>;

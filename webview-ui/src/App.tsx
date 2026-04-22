@@ -3,16 +3,18 @@ import { SearchBox, SkillsList, SkillFormPanel } from './components';
 import { useSkills } from './hooks/useSkills';
 import { useFavorites } from './hooks/useFavorites';
 import { usePersonalSkills } from './hooks/usePersonalSkills';
+import { useSyncStatus } from './hooks/useSyncStatus';
 import { Skill, PersonalSkillInput } from './types';
 import './App.css';
 
 /**
  * Root App Component
  * 
- * Combines useSkills, useFavorites, and usePersonalSkills hooks to provide:
+ * Combines useSkills, useFavorites, usePersonalSkills, and useSyncStatus hooks to provide:
  * - Searchable skills list (enterprise + personal)
  * - Favorites filtering
  * - Personal skill CRUD operations
+ * - Cloud sync status indicators
  */
 function App() {
     // Enterprise skills data and handlers
@@ -34,6 +36,9 @@ function App() {
         deleteSkill,
         getSkillById
     } = usePersonalSkills();
+
+    // Cloud sync status
+    const { syncStatus } = useSyncStatus();
 
     // Form panel state
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -105,6 +110,30 @@ function App() {
                 onToggleFavoritesFilter={toggleFavoritesFilter}
                 onAddClick={handleAddClick}
             />
+
+            {/* Sync status indicator */}
+            {syncStatus !== 'idle' && (
+                <div className={`sync-indicator sync-indicator--${syncStatus}`}>
+                    {syncStatus === 'syncing' && (
+                        <>
+                            <span className="codicon codicon-sync codicon-modifier-spin" />
+                            <span>Syncing...</span>
+                        </>
+                    )}
+                    {syncStatus === 'synced' && (
+                        <>
+                            <span className="codicon codicon-check" />
+                            <span>Synced</span>
+                        </>
+                    )}
+                    {syncStatus === 'error' && (
+                        <>
+                            <span className="codicon codicon-warning" />
+                            <span>Sync failed</span>
+                        </>
+                    )}
+                </div>
+            )}
 
             {/* Slide-down form panel */}
             <SkillFormPanel

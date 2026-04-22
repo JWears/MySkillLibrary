@@ -39,6 +39,43 @@ body {
     flex-shrink: 0;
 }
 
+/* Sync status indicator */
+.sync-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    border-bottom: 1px solid var(--vscode-panel-border);
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.sync-indicator--syncing {
+    background-color: var(--vscode-inputValidation-infoBorder);
+    color: var(--vscode-inputValidation-infoForeground);
+}
+
+.sync-indicator--synced {
+    background-color: var(--vscode-testing-iconPassed);
+    color: var(--vscode-sideBar-background);
+}
+
+.sync-indicator--error {
+    background-color: var(--vscode-inputValidation-errorBorder);
+    color: var(--vscode-inputValidation-errorForeground);
+}
+
 /* Search row with favorites toggle */
 .search-row {
     display: flex;

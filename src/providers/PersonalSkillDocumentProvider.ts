@@ -25,6 +25,9 @@ export class PersonalSkillDocumentProvider implements vscode.TextDocumentContent
 
     /**
      * Provide content for a personal skill URI
+     * 
+     * NOTE: This must be synchronous per VS Code API requirements.
+     * We use getLocalSkills() to read from cache instead of async getById().
      */
     provideTextDocumentContent(uri: vscode.Uri): string {
         // Extract skill ID from query params
@@ -35,7 +38,8 @@ export class PersonalSkillDocumentProvider implements vscode.TextDocumentContent
             return '# Error\n\nSkill ID not found in URI.';
         }
 
-        const skill = this.personalSkillsService.getById(skillId);
+        // Use local cache (synchronous) instead of async API call
+        const skill = this.personalSkillsService.getLocalSkills().find(s => s.id === skillId);
 
         if (!skill) {
             return '# Error\n\nPersonal skill not found.';
