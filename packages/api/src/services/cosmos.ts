@@ -1,5 +1,5 @@
 import { CosmosClient, Container, Database } from '@azure/cosmos';
-import type { Skill } from '@lexis/shared-types';
+import type { Skill } from '../types/skill.js';
 
 /**
  * Cosmos DB Service

@@ -1,6 +1,6 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
-import { Skill, PersonalSkillInput } from '@lexis/shared-types';
+import { Skill, PersonalSkillInput } from '../types/skill.js';
 
 /**
  * Skills API Handlers
