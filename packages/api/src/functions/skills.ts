@@ -1,6 +1,7 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
 import { Skill, PersonalSkillInput } from '../types/skill.js';
+import { getUserIdFromRequest } from '../middleware/auth.js';
 
 /**
  * Skills API Handlers
@@ -13,7 +14,7 @@ import { Skill, PersonalSkillInput } from '../types/skill.js';
  */
 export async function getAll(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserId(request); // TODO: Extract from auth token
+        const userId = getUserIdFromRequest(request);
         const cosmos = getCosmosService();
         const skills = await cosmos.getAllSkills(userId);
 
@@ -40,7 +41,7 @@ export async function getById(request: HttpRequest, context: InvocationContext):
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
         const cosmos = getCosmosService();
         const skill = await cosmos.getSkillById(skillId, userId);
 
@@ -66,8 +67,11 @@ export async function getById(request: HttpRequest, context: InvocationContext):
  */
 export async function create(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
+        context.log(`[create] userId: ${userId}`);
+        
         const body = await request.json() as PersonalSkillInput;
+        context.log(`[create] body:`, JSON.stringify(body));
 
         if (!body.name || !body.content) {
             return {
@@ -77,7 +81,9 @@ export async function create(request: HttpRequest, context: InvocationContext): 
         }
 
         const cosmos = getCosmosService();
+        context.log(`[create] Calling cosmos.createSkill...`);
         const skill = await cosmos.createSkill(body as any, userId);
+        context.log(`[create] Created skill:`, JSON.stringify(skill));
 
         return {
             status: 201,
@@ -102,7 +108,7 @@ export async function update(request: HttpRequest, context: InvocationContext): 
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
         const updates = await request.json() as Partial<Skill>;
 
         const cosmos = getCosmosService();
@@ -135,7 +141,7 @@ export async function remove(request: HttpRequest, context: InvocationContext): 
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
         const cosmos = getCosmosService();
         const deleted = await cosmos.deleteSkill(skillId, userId);
 
@@ -174,16 +180,6 @@ export async function getMarketplace(request: HttpRequest, context: InvocationCo
             jsonBody: { error: 'Failed to retrieve marketplace skills' }
         };
     }
-}
-
-/**
- * Extract user ID from request
- * TODO: Implement actual authentication and extract from JWT token
- */
-function getUserId(request: HttpRequest): string {
-    // For now, use a header or default value
-    // In production, this would decode the Azure AD JWT token
-    return request.headers.get('x-user-id') || 'default-user';
 }
 
 export const skillsHandlers = {

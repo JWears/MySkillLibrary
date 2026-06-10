@@ -5,10 +5,6 @@
   "version": "1.0.0",
   "publisher": "lexisnexis",
   "private": true,
-  "workspaces": [
-    "packages/shared-types",
-    "webview-ui"
-  ],
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -52,7 +48,8 @@
           "description": "Base URL for the Skills API backend (Azure Functions endpoint)"
         }
       }
-    }
+    },
+    "commands": []
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

@@ -8,6 +8,29 @@ import { app } from '@azure/functions';
 import { skillsHandlers } from './functions/skills.js';
 import { favoritesHandlers } from './functions/favorites.js';
 import { usersHandlers } from './functions/users.js';
+import { authHandlers } from './functions/auth.js';
+
+// Authentication endpoints
+app.http('authLogin', {
+    methods: ['POST'],
+    authLevel: 'anonymous',
+    route: 'auth/login',
+    handler: authHandlers.login
+});
+
+app.http('authMe', {
+    methods: ['GET'],
+    authLevel: 'anonymous',
+    route: 'auth/me',
+    handler: authHandlers.me
+});
+
+app.http('authRefresh', {
+    methods: ['POST'],
+    authLevel: 'anonymous',
+    route: 'auth/refresh',
+    handler: authHandlers.refresh
+});
 
 // Skills CRUD endpoints
 app.http('getSkills', {

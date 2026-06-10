@@ -43,7 +43,7 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         const apiService = new ApiService(apiBaseUrl);
         const authService = new AuthService(context);
         const personalSkillsService = new PersonalSkillsService(context, apiService, authService);
-        this._messageRouter = new MessageRouter(skillsService, storageService, personalSkillsService);
+        this._messageRouter = new MessageRouter(skillsService, storageService, personalSkillsService, authService);
 
         // Start background sync service
         this._syncService = new SyncService(

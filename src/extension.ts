@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import { bootstrap } from './bootstrap';
-import { commands } from './commands';
+import { createCommands } from './commands';
 import { createProviders } from './providers';
 
 export function activate(context: vscode.ExtensionContext) {
     bootstrap(context, {
-        commands,
+        commands: createCommands(context),
         webviewProviders: createProviders(context.extensionUri, context)
     });
 }

@@ -1,5 +1,6 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
+import { getUserIdFromRequest } from '../middleware/auth.js';
 
 /**
  * Favorites API Handlers
@@ -12,7 +13,7 @@ import { getCosmosService } from '../services/cosmos.js';
  */
 export async function get(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
         const cosmos = getCosmosService();
         const favorites = await cosmos.getFavorites(userId);
 
@@ -34,7 +35,7 @@ export async function get(request: HttpRequest, context: InvocationContext): Pro
  */
 export async function sync(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserId(request);
+        const userId = getUserIdFromRequest(request);
         const { favorites } = await request.json() as { favorites: string[] };
 
         if (!Array.isArray(favorites)) {
@@ -58,10 +59,6 @@ export async function sync(request: HttpRequest, context: InvocationContext): Pr
             jsonBody: { error: 'Failed to sync favorites' }
         };
     }
-}
-
-function getUserId(request: HttpRequest): string {
-    return request.headers.get('x-user-id') || 'default-user';
 }
 
 export const favoritesHandlers = {
