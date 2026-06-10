@@ -30,6 +30,43 @@ export class PersonalSkillsService {
     ) {}
 
     /**
+     * Ensure the API service has a valid auth token
+     * Returns false if not authenticated
+     */
+    private async ensureAuth(): Promise<boolean> {
+        if (!this.apiService || !this.authService) {
+            return false;
+        }
+
+        // Check if already authenticated
+        const token = await this.authService.getAuthToken();
+        if (token) {
+            this.apiService.setAuthToken(token);
+            return true;
+        }
+
+        // Not authenticated - prompt user to sign in
+        const action = await vscode.window.showWarningMessage(
+            'Sign in with GitHub to sync your skills across devices',
+            'Sign In',
+            'Work Offline'
+        );
+
+        if (action === 'Sign In') {
+            const success = await this.authService.signIn();
+            if (success) {
+                const newToken = await this.authService.getAuthToken();
+                if (newToken) {
+                    this.apiService.setAuthToken(newToken);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Generate a unique ID for a new personal skill
      */
     private generateId(): string {
@@ -40,13 +77,9 @@ export class PersonalSkillsService {
      * Get all personal skills (tries API first, falls back to local)
      */
     async getAll(): Promise<Skill[]> {
-        if (this.apiService && this.authService) {
+        if (await this.ensureAuth()) {
             try {
-                const userId = await this.authService.getUserId();
-                const response = await this.apiService.get<{ skills: Skill[] }>(
-                    '/skills',
-                    { userId }
-                );
+                const response = await this.apiService!.get<{ skills: Skill[] }>('/skills');
                 
                 // Update local cache
                 await this.updateCache(response.skills);
@@ -80,6 +113,8 @@ export class PersonalSkillsService {
      * @returns The created skill with generated ID
      */
     async create(input: PersonalSkillInput): Promise<Skill> {
+        console.log('[PersonalSkillsService] Creating skill:', input.name);
+        
         const newSkill: Skill = {
             ...input,
             id: this.generateId(),
@@ -88,27 +123,33 @@ export class PersonalSkillsService {
             syncStatus: 'pending'
         };
 
-        if (this.apiService && this.authService) {
+        const isAuthenticated = await this.ensureAuth();
+        console.log('[PersonalSkillsService] ensureAuth returned:', isAuthenticated);
+
+        if (isAuthenticated) {
             try {
-                const userId = await this.authService.getUserId();
-                const response = await this.apiService.post<{ skill: Skill }>(
+                console.log('[PersonalSkillsService] Posting to API...');
+                const response = await this.apiService!.post<{ skill: Skill }>(
                     '/skills',
-                    input,
-                    { userId }
+                    input
                 );
+                console.log('[PersonalSkillsService] API response:', response);
                 
                 // API created successfully - update with server data
                 const createdSkill = { ...response.skill, syncStatus: 'synced' as const };
                 await this.addToCache(createdSkill);
+                vscode.window.showInformationMessage(`Skill "${input.name}" saved to cloud`);
                 return createdSkill;
             } catch (error) {
-                console.warn('Failed to create skill via API, saving locally:', error);
+                console.error('[PersonalSkillsService] API error:', error);
+                vscode.window.showWarningMessage(`Could not sync "${input.name}" to cloud - saved locally`);
                 // Queue for sync
                 await this.queueChange({ type: 'create', data: input, timestamp: new Date().toISOString() });
             }
         }
 
         // Offline or API failed - save locally
+        console.log('[PersonalSkillsService] Saving locally');
         await this.addToCache(newSkill);
         return newSkill;
     }
@@ -130,13 +171,11 @@ export class PersonalSkillsService {
             syncStatus: 'pending'
         };
 
-        if (this.apiService && this.authService) {
+        if (await this.ensureAuth()) {
             try {
-                const userId = await this.authService.getUserId();
-                const response = await this.apiService.put<{ skill: Skill }>(
+                const response = await this.apiService!.put<{ skill: Skill }>(
                     `/skills/${skill.id}`,
-                    skill,
-                    { userId }
+                    skill
                 );
                 
                 const synced = { ...response.skill, syncStatus: 'synced' as const };
@@ -177,10 +216,9 @@ export class PersonalSkillsService {
             return false;
         }
 
-        if (this.apiService && this.authService) {
+        if (await this.ensureAuth()) {
             try {
-                const userId = await this.authService.getUserId();
-                await this.apiService.delete(`/skills/${skillId}`, { userId });
+                await this.apiService!.delete(`/skills/${skillId}`);
                 
                 // API delete successful - remove from cache
                 await this.removeFromCache(skillId);

@@ -1,6 +1,7 @@
 import * as https from 'https';
 import * as http from 'http';
 import { URL } from 'url';
+import { OnUnauthorizedCallback } from '../types/auth';
 
 /**
  * API Service for making HTTP requests to the Azure Functions backend
@@ -8,16 +9,40 @@ import { URL } from 'url';
  * Handles:
  * - HTTP requests with proper headers
  * - Error handling and retry logic
- * - Authentication token injection
+ * - Authentication token injection (JWT)
  * - Online/offline detection
+ * - 401 handling for token refresh
+ * 
+ * ## URL Contract
+ * 
+ * - `baseUrl`: Full URL to API root (e.g., `http://localhost:7071/api`)
+ *   - Trailing slashes are automatically stripped
+ * - `path`: API endpoint path, MUST start with `/` (e.g., `/skills`, `/auth/login`)
+ *   - Paths without leading `/` will trigger a warning and be auto-corrected
+ * 
+ * Final URL = `${baseUrl}${path}` (simple concatenation)
+ * 
+ * @example
+ * ```ts
+ * const api = new ApiService('http://localhost:7071/api');
+ * api.get('/skills');      // → GET http://localhost:7071/api/skills
+ * api.post('/auth/login'); // → POST http://localhost:7071/api/auth/login
+ * ```
  */
 export class ApiService {
     private readonly baseUrl: string;
     private authToken: string | null = null;
     private isOnline: boolean = true;
+    private onUnauthorized: OnUnauthorizedCallback | null = null;
 
+    /**
+     * Create a new ApiService instance
+     * @param baseUrl - Full URL to API root (trailing slashes will be stripped)
+     */
     constructor(baseUrl: string = 'http://localhost:7071/api') {
-        this.baseUrl = baseUrl;
+        // Normalize: strip trailing slash to ensure clean concatenation
+        this.baseUrl = baseUrl.replace(/\/+$/, '');
+        console.log('[ApiService] Initialized with baseUrl:', this.baseUrl);
     }
 
     /**
@@ -25,6 +50,14 @@ export class ApiService {
      */
     setAuthToken(token: string | null): void {
         this.authToken = token;
+    }
+
+    /**
+     * Set callback for 401 Unauthorized responses
+     * Used to trigger token refresh or re-authentication
+     */
+    setOnUnauthorized(callback: OnUnauthorizedCallback | null): void {
+        this.onUnauthorized = callback;
     }
 
     /**
@@ -71,6 +104,10 @@ export class ApiService {
 
     /**
      * Make HTTP request
+     * @param method - HTTP method
+     * @param path - API path (must start with `/`)
+     * @param body - Request body (will be JSON stringified)
+     * @param options - Additional request options
      */
     private request<T>(
         method: string,
@@ -79,7 +116,14 @@ export class ApiService {
         options: RequestOptions = {}
     ): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = new URL(path, this.baseUrl);
+            // Validate and normalize path per contract
+            const normalizedPath = this.normalizePath(path);
+            
+            // Simple concatenation: baseUrl (no trailing /) + path (with leading /)
+            const fullUrl = this.baseUrl + normalizedPath;
+            const url = new URL(fullUrl);
+            
+            console.log(`[ApiService] ${method} ${url.toString()}`);
             const protocol = url.protocol === 'https:' ? https : http;
 
             const headers: Record<string, string> = {
@@ -129,6 +173,11 @@ export class ApiService {
                                 return;
                             }
 
+                            // Handle 401 Unauthorized - trigger callback for token refresh
+                            if (statusCode === 401 && this.onUnauthorized) {
+                                this.onUnauthorized().catch(console.error);
+                            }
+
                             // Error response
                             const error = data ? JSON.parse(data) : { error: 'Unknown error' };
                             reject(new ApiError(error.error || 'Request failed', statusCode, error));
@@ -155,6 +204,27 @@ export class ApiService {
 
             req.end();
         });
+    }
+
+    /**
+     * Normalize path to ensure it starts with `/`
+     * 
+     * Enforces the URL contract:
+     * - Path MUST start with `/`
+     * - Logs warning for invalid paths (helps catch misuse during development)
+     * 
+     * @param path - The API path to normalize
+     * @returns Path guaranteed to start with `/`
+     */
+    private normalizePath(path: string): string {
+        if (!path.startsWith('/')) {
+            console.warn(
+                `[ApiService] Path "${path}" does not start with '/'. ` +
+                `This violates the API contract. Auto-correcting to "/${path}".`
+            );
+            return '/' + path;
+        }
+        return path;
     }
 
     /**

@@ -1,11 +1,11 @@
 import { useState, useCallback } from 'react';
-import { SearchBox, SkillsList, SkillFormPanel } from './components';
+import { AuthHeader, SearchBox, SkillsList, SkillFormPanel } from './components';
 import { useSkills } from './hooks/useSkills';
 import { useFavorites } from './hooks/useFavorites';
 import { usePersonalSkills } from './hooks/usePersonalSkills';
 import { useSyncStatus } from './hooks/useSyncStatus';
+import { useAuth } from './hooks/useAuth';
 import { Skill, PersonalSkillInput } from './types';
-import './App.css';
 
 /**
  * Root App Component
@@ -39,6 +39,9 @@ function App() {
 
     // Cloud sync status
     const { syncStatus } = useSyncStatus();
+
+    // Authentication state
+    const { isAuthenticated, userName, signIn, signOut } = useAuth();
 
     // Form panel state
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -103,6 +106,14 @@ function App() {
 
     return (
         <main className="app">
+            {/* Auth header - sign in/out and user info */}
+            <AuthHeader
+                isAuthenticated={isAuthenticated}
+                userName={userName}
+                onSignIn={signIn}
+                onSignOut={signOut}
+            />
+
             {/* Search box with favorites filter and add button */}
             <SearchBox 
                 onSearch={handleSearch}

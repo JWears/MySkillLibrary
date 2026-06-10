@@ -11,6 +11,7 @@ import { PersonalSkillsService } from './PersonalSkillsService';
  * - Processes queued changes (create/update/delete)
  * - Updates sync status for skills
  * - Notifies webview of sync progress
+ * - Uses JWT tokens for authentication
  */
 export class SyncService implements vscode.Disposable {
     private syncInterval: NodeJS.Timeout | undefined;
@@ -23,6 +24,17 @@ export class SyncService implements vscode.Disposable {
         private readonly personalSkillsService: PersonalSkillsService,
         private readonly onSyncStatusChanged?: (status: 'syncing' | 'synced' | 'error') => void
     ) {
+        // Setup 401 handler to trigger re-authentication
+        this.apiService.setOnUnauthorized(async () => {
+            console.log('Received 401 - attempting to re-authenticate...');
+            const success = await this.authService.signIn();
+            if (success) {
+                // Update token on ApiService
+                const token = await this.authService.getAuthToken();
+                this.apiService.setAuthToken(token);
+            }
+        });
+
         // Start periodic sync
         this.startPeriodicSync();
     }
@@ -44,6 +56,29 @@ export class SyncService implements vscode.Disposable {
     }
 
     /**
+     * Ensure the API service has a valid auth token
+     */
+    private async ensureAuthToken(): Promise<boolean> {
+        const token = await this.authService.getAuthToken();
+        if (token) {
+            this.apiService.setAuthToken(token);
+            return true;
+        }
+        
+        // Try to sign in if not authenticated
+        if (!this.authService.isAuthenticated()) {
+            const success = await this.authService.signIn();
+            if (success) {
+                const newToken = await this.authService.getAuthToken();
+                this.apiService.setAuthToken(newToken);
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
      * Sync all pending changes with the API
      */
     async syncPendingChanges(): Promise<void> {
@@ -56,6 +91,13 @@ export class SyncService implements vscode.Disposable {
         const isOnline = await this.apiService.checkOnline();
         if (!isOnline) {
             console.log('Offline, skipping sync');
+            return;
+        }
+
+        // Ensure we have a valid auth token
+        const hasAuth = await this.ensureAuthToken();
+        if (!hasAuth) {
+            console.log('Not authenticated, skipping sync');
             return;
         }
 
@@ -73,29 +115,27 @@ export class SyncService implements vscode.Disposable {
 
             console.log(`Syncing ${pendingChanges.length} pending changes...`);
 
-            const userId = await this.authService.getUserId();
-
             // Process each pending change
             for (const change of pendingChanges) {
                 try {
                     switch (change.type) {
                         case 'create':
                             if (change.data) {
-                                await this.apiService.post('/skills', change.data, { userId });
+                                await this.apiService.post('/skills', change.data);
                                 console.log('Synced created skill:', change.data);
                             }
                             break;
 
                         case 'update':
                             if (change.skillId && change.data) {
-                                await this.apiService.put(`/skills/${change.skillId}`, change.data, { userId });
+                                await this.apiService.put(`/skills/${change.skillId}`, change.data);
                                 console.log('Synced updated skill:', change.skillId);
                             }
                             break;
 
                         case 'delete':
                             if (change.skillId) {
-                                await this.apiService.delete(`/skills/${change.skillId}`, { userId });
+                                await this.apiService.delete(`/skills/${change.skillId}`);
                                 console.log('Synced deleted skill:', change.skillId);
                             }
                             break;

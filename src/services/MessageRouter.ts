@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
-import { WebviewToExtensionMessage, ExtensionToWebviewMessage, Skill, PersonalSkillInput } from '../types';
+import { WebviewToExtensionMessage, ExtensionToWebviewMessage, Skill, PersonalSkillInput, AuthStatus } from '../types';
 import { SkillsService } from './SkillsService';
 import { StorageService } from './StorageService';
 import { PersonalSkillsService } from './PersonalSkillsService';
+import { AuthService } from './AuthService';
 import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from '../providers/PersonalSkillDocumentProvider';
 
 /**
@@ -19,7 +20,8 @@ export class MessageRouter {
     constructor(
         private readonly skillsService: SkillsService,
         private readonly storageService: StorageService,
-        private readonly personalSkillsService: PersonalSkillsService
+        private readonly personalSkillsService: PersonalSkillsService,
+        private readonly authService: AuthService
     ) {}
 
     /**
@@ -69,6 +71,15 @@ export class MessageRouter {
 
             case 'deletePersonalSkill':
                 return this._handleDeletePersonalSkill(message.skillId);
+
+            case 'signIn':
+                return this._handleSignIn();
+
+            case 'signOut':
+                return this._handleSignOut();
+
+            case 'requestAuthStatus':
+                return this._handleRequestAuthStatus();
 
             default:
                 console.warn('Unknown message command:', (message as any).command);
@@ -187,5 +198,42 @@ export class MessageRouter {
         await this.personalSkillsService.delete(skillId);
         const skills = await this.personalSkillsService.getAll();
         return { command: 'updatePersonalSkills', skills };
+    }
+
+    // ========== Authentication ==========
+
+    /**
+     * Handle sign in request
+     */
+    private async _handleSignIn(): Promise<ExtensionToWebviewMessage> {
+        await this.authService.signIn();
+        return this._getAuthStatusMessage();
+    }
+
+    /**
+     * Handle sign out request
+     */
+    private async _handleSignOut(): Promise<ExtensionToWebviewMessage> {
+        await this.authService.signOut();
+        return this._getAuthStatusMessage();
+    }
+
+    /**
+     * Handle request for current auth status
+     */
+    private _handleRequestAuthStatus(): ExtensionToWebviewMessage {
+        return this._getAuthStatusMessage();
+    }
+
+    /**
+     * Get current auth status as a message
+     */
+    private _getAuthStatusMessage(): ExtensionToWebviewMessage {
+        const auth: AuthStatus = {
+            isAuthenticated: this.authService.isAuthenticated(),
+            userName: this.authService.getUserName() ?? undefined,
+            userId: undefined // userId is async, not needed for UI
+        };
+        return { command: 'updateAuthStatus', auth };
     }
 }
