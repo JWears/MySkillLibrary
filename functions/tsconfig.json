@@ -13,10 +13,13 @@
     "resolveJsonModule": true,
     "declaration": true,
     "sourceMap": true,
+    "paths": {
+      "@lexis/shared-types": ["../shared-types/src/index.ts"]
+    },
     "types": ["node"],
     "typeRoots": [
       "./node_modules/@types",
-      "../../node_modules/@types"
+      "../node_modules/@types"
     ]
   },
   "include": ["src/**/*"],

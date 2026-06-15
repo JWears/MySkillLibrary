@@ -54,19 +54,19 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "npm run compile:types && npm run compile:extension && npm run compile:webview",
-    "compile:types": "cd packages/shared-types && npm run build",
-    "compile:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "compile:types": "cd ./shared-types && npm run build",
+    "compile:extension": "esbuild ./extension/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
     "compile:webview": "cd webview-ui && npm run build",
-    "compile:api": "cd packages/api && npm run build",
+    "compile:api": "cd ./functions && npm run build",
     "watch": "concurrently \"npm run watch:types\" \"npm run watch:extension\" \"npm run watch:webview\"",
-    "watch:types": "cd packages/shared-types && npm run watch",
-    "watch:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
+    "watch:types": "cd ./shared-types && npm run watch",
+    "watch:extension": "esbuild ./extension/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
     "watch:webview": "cd webview-ui && npm run watch",
-    "watch:api": "cd packages/api && npm run watch",
-    "start:api": "cd packages/api && npm start",
+    "watch:api": "cd ./functions && npm run watch",
+    "start:api": "cd ./functions && npm start",
     "pretest": "npm run compile",
     "package": "vsce package",
-    "install:all": "npm install && cd packages/api && npm install"
+    "install:all": "npm install && cd ./functions && npm install"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

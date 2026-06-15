@@ -1,6 +1,18 @@
 import { Skill, PersonalSkillInput } from './skill';
 
 /**
+ * Auth status sent to webview
+ */
+export interface AuthStatus {
+    /** Whether the user is currently authenticated */
+    isAuthenticated: boolean;
+    /** User's display name (from GitHub) */
+    userName?: string;
+    /** User's unique ID (github-xxxxx) */
+    userId?: string;
+}
+
+/**
  * Messages sent FROM extension TO webview
  * 
  * These are responses and updates pushed from the extension host
@@ -12,7 +24,8 @@ export type ExtensionToWebviewMessage =
     | { command: 'updatePersonalSkills'; skills: Skill[] }
     | { command: 'setLoading'; isLoading: boolean }
     | { command: 'showError'; error: string }
-    | { command: 'syncStatusChanged'; status: 'syncing' | 'synced' | 'error' };
+    | { command: 'syncStatusChanged'; status: 'syncing' | 'synced' | 'error' }
+    | { command: 'updateAuthStatus'; auth: AuthStatus };
 
 /**
  * Messages sent FROM webview TO extension
@@ -30,7 +43,10 @@ export type WebviewToExtensionMessage =
     | { command: 'requestPersonalSkills' }
     | { command: 'createPersonalSkill'; skill: PersonalSkillInput }
     | { command: 'updatePersonalSkill'; skill: Skill }
-    | { command: 'deletePersonalSkill'; skillId: string };
+    | { command: 'deletePersonalSkill'; skillId: string }
+    | { command: 'signIn' }
+    | { command: 'signOut' }
+    | { command: 'requestAuthStatus' };
 
 // Re-export with shorter aliases for convenience in webview
 export type ExtensionMessage = ExtensionToWebviewMessage;

@@ -1,6 +1,8 @@
 .vscode/**
 .vscode-test/**
-src/**
+extension/**
+functions/**
+shared-types/**
 .github/**
 skills/examples/**
 node_modules/**

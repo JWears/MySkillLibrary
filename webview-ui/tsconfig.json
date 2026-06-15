@@ -17,7 +17,7 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vitest/globals", "vite/client"],
     "paths": {
-      "@lexis/shared-types": ["../packages/shared-types/src/index.ts"]
+      "@lexis/shared-types": ["../shared-types/src/index.ts"]
     }
   },
   "include": ["src"],

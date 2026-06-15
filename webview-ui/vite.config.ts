@@ -9,7 +9,7 @@ export default defineConfig({
     resolve: {
         alias: {
             // Map workspace package to source for development
-            '@lexis/shared-types': path.resolve(__dirname, '../packages/shared-types/src/index.ts')
+            '@lexis/shared-types': path.resolve(__dirname, '../shared-types/src/index.ts')
         }
     },
     build: {
