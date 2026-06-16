@@ -1,6 +1,3 @@
-import * as https from 'https';
-import * as http from 'http';
-import { URL } from 'url';
 import { OnUnauthorizedCallback } from '../types/auth';
 
 /**
@@ -109,101 +106,67 @@ export class ApiService {
      * @param body - Request body (will be JSON stringified)
      * @param options - Additional request options
      */
-    private request<T>(
+    private async request<T>(
         method: string,
         path: string,
         body?: any,
         options: RequestOptions = {}
     ): Promise<T> {
-        return new Promise((resolve, reject) => {
-            // Validate and normalize path per contract
-            const normalizedPath = this.normalizePath(path);
-            
-            // Simple concatenation: baseUrl (no trailing /) + path (with leading /)
-            const fullUrl = this.baseUrl + normalizedPath;
-            const url = new URL(fullUrl);
-            
-            console.log(`[ApiService] ${method} ${url.toString()}`);
-            const protocol = url.protocol === 'https:' ? https : http;
+        const normalizedPath = this.normalizePath(path);
+        const fullUrl = this.baseUrl + normalizedPath;
 
-            const headers: Record<string, string> = {
-                'Content-Type': 'application/json',
-                ...options.headers
-            };
+        console.log(`[ApiService] ${method} ${fullUrl}`);
 
-            // Add auth token if available
-            if (this.authToken) {
-                headers['Authorization'] = `Bearer ${this.authToken}`;
-            }
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            ...options.headers
+        };
 
-            // TODO: Add user ID header (temp until Azure AD integration)
-            if (options.userId) {
-                headers['x-user-id'] = options.userId;
-            }
+        if (this.authToken) {
+            headers['Authorization'] = `Bearer ${this.authToken}`;
+        }
 
-            const bodyString = body ? JSON.stringify(body) : undefined;
-            if (bodyString) {
-                headers['Content-Length'] = Buffer.byteLength(bodyString).toString();
-            }
+        // TODO: Remove when Azure AD integrated
+        if (options.userId) {
+            headers['x-user-id'] = options.userId;
+        }
 
-            const req = protocol.request(
-                {
-                    hostname: url.hostname,
-                    port: url.port,
-                    path: url.pathname + url.search,
-                    method,
-                    headers,
-                    timeout: options.timeout || 30000
-                },
-                (res) => {
-                    let data = '';
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), options.timeout ?? 30000);
 
-                    res.on('data', (chunk) => {
-                        data += chunk;
-                    });
-
-                    res.on('end', () => {
-                        try {
-                            const statusCode = res.statusCode || 500;
-
-                            // Success
-                            if (statusCode >= 200 && statusCode < 300) {
-                                const result = data ? JSON.parse(data) : {};
-                                resolve(result as T);
-                                return;
-                            }
-
-                            // Handle 401 Unauthorized - trigger callback for token refresh
-                            if (statusCode === 401 && this.onUnauthorized) {
-                                this.onUnauthorized().catch(console.error);
-                            }
-
-                            // Error response
-                            const error = data ? JSON.parse(data) : { error: 'Unknown error' };
-                            reject(new ApiError(error.error || 'Request failed', statusCode, error));
-                        } catch (parseError) {
-                            reject(new ApiError('Failed to parse response', res.statusCode || 500));
-                        }
-                    });
-                }
-            );
-
-            req.on('error', (error) => {
-                this.isOnline = false;
-                reject(new ApiError(`Network error: ${error.message}`, 0, error));
+        try {
+            const response = await fetch(fullUrl, {
+                method,
+                headers,
+                body: body !== undefined ? JSON.stringify(body) : undefined,
+                signal: controller.signal
             });
 
-            req.on('timeout', () => {
-                req.destroy();
-                reject(new ApiError('Request timeout', 0));
-            });
+            clearTimeout(timeoutId);
 
-            if (bodyString) {
-                req.write(bodyString);
+            if (response.ok) {
+                const text = await response.text();
+                return (text ? JSON.parse(text) : {}) as T;
             }
 
-            req.end();
-        });
+            if (response.status === 401 && this.onUnauthorized) {
+                this.onUnauthorized().catch(console.error);
+            }
+
+            const errorText = await response.text().catch(() => '');
+            const errorBody = errorText ? JSON.parse(errorText) : { error: 'Unknown error' };
+            throw new ApiError(errorBody.error || 'Request failed', response.status, errorBody);
+        } catch (error) {
+            clearTimeout(timeoutId);
+            if (error instanceof ApiError) {
+                throw error;
+            }
+            if (error instanceof Error && error.name === 'AbortError') {
+                throw new ApiError('Request timeout', 0);
+            }
+            this.isOnline = false;
+            throw new ApiError(`Network error: ${(error as Error).message}`, 0, error);
+        }
     }
 
     /**

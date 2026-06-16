@@ -111,7 +111,7 @@ export class MessageRouter {
         await vscode.commands.executeCommand('vscode.open', uri);
         
         // Optionally track in recents
-        const skillId = skillPath.split(/[\\/]/).pop() ?? '';
+        const skillId = (skillPath.split(/[\\/]/).pop() ?? '').replace(/\.md$/, '');
         if (skillId) {
             this.storageService.addRecent(skillId);
         }

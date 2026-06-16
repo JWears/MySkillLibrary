@@ -114,7 +114,7 @@ export class SkillsService {
             const { metadata } = parseSkillFrontmatter(content);
 
             return {
-                id: filename,
+                id: filename.replace(/\.md$/, ''),
                 name: metadata.title ?? this._formatSkillName(filename),
                 path: filePath,
                 category: this._validateCategory(metadata.category),
