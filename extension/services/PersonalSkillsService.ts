@@ -74,22 +74,25 @@ export class PersonalSkillsService {
     }
 
     /**
-     * Get all personal skills (tries API first, falls back to local)
+     * Get all personal skills (tries API first, falls back to local).
+     * Intentionally silent — never prompts for sign-in. Write operations
+     * (create, update, delete) are the right place to ask the user to authenticate.
      */
     async getAll(): Promise<Skill[]> {
-        if (await this.ensureAuth()) {
-            try {
-                const response = await this.apiService!.get<{ skills: Skill[] }>('/skills');
-                
-                // Update local cache
-                await this.updateCache(response.skills);
-                return response.skills;
-            } catch (error) {
-                console.warn('API unavailable, using local cache:', error);
+        if (this.apiService && this.authService) {
+            const token = await this.authService.getAuthToken();
+            if (token) {
+                this.apiService.setAuthToken(token);
+                try {
+                    const response = await this.apiService.get<{ skills: Skill[] }>('/skills');
+                    await this.updateCache(response.skills);
+                    return response.skills;
+                } catch (error) {
+                    console.warn('API unavailable, using local cache:', error);
+                }
             }
         }
 
-        // Fallback to local cache
         return this.getLocalSkills();
     }
 
@@ -143,8 +146,8 @@ export class PersonalSkillsService {
             } catch (error) {
                 console.error('[PersonalSkillsService] API error:', error);
                 vscode.window.showWarningMessage(`Could not sync "${input.name}" to cloud - saved locally`);
-                // Queue for sync
-                await this.queueChange({ type: 'create', data: input, timestamp: new Date().toISOString() });
+                // Queue for sync — store the temp client ID so sync can clean up the local entry
+                await this.queueChange({ type: 'create', skillId: newSkill.id, data: input, timestamp: new Date().toISOString() });
             }
         }
 
@@ -304,9 +307,17 @@ export class PersonalSkillsService {
     }
 
     /**
-     * Clear pending changes (called after successful sync)
+     * Clear pending changes after sync.
+     * Pass successIndices to remove only the changes that succeeded;
+     * omit it to clear everything (e.g. on a full reset).
      */
-    async clearPendingChanges(): Promise<void> {
-        await this.context.globalState.update(PENDING_CHANGES_KEY, []);
+    async clearPendingChanges(successIndices?: number[]): Promise<void> {
+        if (successIndices === undefined) {
+            await this.context.globalState.update(PENDING_CHANGES_KEY, []);
+            return;
+        }
+        const pending = this.context.globalState.get<PendingChange[]>(PENDING_CHANGES_KEY, []);
+        const remaining = pending.filter((_, i) => !successIndices.includes(i));
+        await this.context.globalState.update(PENDING_CHANGES_KEY, remaining);
     }
 }

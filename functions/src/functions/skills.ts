@@ -1,7 +1,7 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
 import { Skill, PersonalSkillInput } from '../types/skill.js';
-import { getUserIdFromRequest } from '../middleware/auth.js';
+import { getUserIdFromRequest, authenticateRequest } from '../middleware/auth.js';
 
 /**
  * Skills API Handlers
@@ -67,7 +67,11 @@ export async function getById(request: HttpRequest, context: InvocationContext):
  */
 export async function create(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         context.log(`[create] userId: ${userId}`);
         
         const body = await request.json() as PersonalSkillInput;
@@ -108,7 +112,11 @@ export async function update(request: HttpRequest, context: InvocationContext): 
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const updates = await request.json() as Partial<Skill>;
 
         const cosmos = getCosmosService();
@@ -141,7 +149,11 @@ export async function remove(request: HttpRequest, context: InvocationContext): 
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const cosmos = getCosmosService();
         const deleted = await cosmos.deleteSkill(skillId, userId);
 

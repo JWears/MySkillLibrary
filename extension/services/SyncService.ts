@@ -64,17 +64,7 @@ export class SyncService implements vscode.Disposable {
             this.apiService.setAuthToken(token);
             return true;
         }
-        
-        // Try to sign in if not authenticated
-        if (!this.authService.isAuthenticated()) {
-            const success = await this.authService.signIn();
-            if (success) {
-                const newToken = await this.authService.getAuthToken();
-                this.apiService.setAuthToken(newToken);
-                return true;
-            }
-        }
-        
+        // Background sync must never show interactive prompts — silently skip.
         return false;
     }
 
@@ -115,8 +105,10 @@ export class SyncService implements vscode.Disposable {
 
             console.log(`Syncing ${pendingChanges.length} pending changes...`);
 
-            // Process each pending change
-            for (const change of pendingChanges) {
+            // Process each pending change, tracking which ones succeed
+            const successIndices: number[] = [];
+            for (let i = 0; i < pendingChanges.length; i++) {
+                const change = pendingChanges[i];
                 try {
                     switch (change.type) {
                         case 'create':
@@ -140,14 +132,15 @@ export class SyncService implements vscode.Disposable {
                             }
                             break;
                     }
+                    successIndices.push(i);
                 } catch (error) {
-                    console.error('Failed to sync change:', change, error);
-                    // Continue with other changes even if one fails
+                    console.error('Failed to sync change, will retry next cycle:', change, error);
+                    // Continue — other changes may still succeed
                 }
             }
 
-            // Clear pending changes after successful sync
-            await this.personalSkillsService.clearPendingChanges();
+            // Only remove the changes that actually succeeded; failed ones stay queued
+            await this.personalSkillsService.clearPendingChanges(successIndices);
 
             // Refresh skills list from API to get updated sync status
             await this.personalSkillsService.getAll();

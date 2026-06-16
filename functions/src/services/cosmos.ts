@@ -50,8 +50,11 @@ export class CosmosService {
     }
 
     async getSkillById(id: string, userId?: string): Promise<Skill | null> {
+        if (!userId) {
+            return null;
+        }
         try {
-            const { resource } = await this.skillsContainer.item(id, userId || id).read<Skill>();
+            const { resource } = await this.skillsContainer.item(id, userId).read<Skill>();
             return resource || null;
         } catch (error: any) {
             if (error.code === 404) {

@@ -271,6 +271,6 @@ export class AuthService {
      * Initialize auth service (call during extension activation)
      */
     async initialize(): Promise<void> {
-        await this.restoreAuthState();
+        await this.initPromise;
     }
 }
