@@ -1,6 +1,6 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
-import { getUserIdFromRequest, getAuthenticatedUser } from '../middleware/auth.js';
+import { authenticateRequest } from '../middleware/auth.js';
 
 /**
  * Users API Handlers
@@ -13,15 +13,18 @@ import { getUserIdFromRequest, getAuthenticatedUser } from '../middleware/auth.j
  */
 export async function getMe(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserIdFromRequest(request);
-        const authUser = getAuthenticatedUser(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const cosmos = getCosmosService();
         const profile = await cosmos.getUserProfile(userId);
 
         if (!profile) {
             // Create default profile if doesn't exist
             // Use name from JWT if available
-            const name = authUser?.name || 'Unknown User';
+            const name = authResult.user.name || 'Unknown User';
             await cosmos.createOrUpdateUser(userId, {
                 name,
                 email: ''

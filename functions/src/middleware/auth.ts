@@ -96,28 +96,6 @@ export function getAuthenticatedUser(request: HttpRequest): AuthenticatedUser | 
 }
 
 /**
- * Get user ID from request
- * 
- * For authenticated users: returns their JWT user ID
- * For anonymous users: returns header value or 'anonymous'
- * 
- * This is a bridge function during migration to full auth.
- * Once auth is fully deployed, anonymous access should be removed.
- * 
- * @param request - HTTP request
- * @returns User ID string
- */
-export function getUserIdFromRequest(request: HttpRequest): string {
-    // First, try to get from JWT
-    const result = authenticateRequest(request);
-    if (result.success) {
-        return result.user.userId;
-    }
-
-    return 'anonymous';
-}
-
-/**
  * Create a standardized unauthorized response
  */
 export function unauthorizedResponse(message: string = 'Unauthorized'): HttpResponseInit {

@@ -1,7 +1,7 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
 import { Skill, PersonalSkillInput } from '../types/skill.js';
-import { getUserIdFromRequest, authenticateRequest } from '../middleware/auth.js';
+import { authenticateRequest } from '../middleware/auth.js';
 
 /**
  * Skills API Handlers
@@ -14,7 +14,11 @@ import { getUserIdFromRequest, authenticateRequest } from '../middleware/auth.js
  */
 export async function getAll(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const cosmos = getCosmosService();
         const skills = await cosmos.getAllSkills(userId);
 
@@ -41,7 +45,11 @@ export async function getById(request: HttpRequest, context: InvocationContext):
             return { status: 400, jsonBody: { error: 'Skill ID is required' } };
         }
 
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const cosmos = getCosmosService();
         const skill = await cosmos.getSkillById(skillId, userId);
 

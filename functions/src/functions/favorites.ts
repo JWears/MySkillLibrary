@@ -1,6 +1,6 @@
 import { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getCosmosService } from '../services/cosmos.js';
-import { getUserIdFromRequest } from '../middleware/auth.js';
+import { authenticateRequest } from '../middleware/auth.js';
 
 /**
  * Favorites API Handlers
@@ -13,7 +13,11 @@ import { getUserIdFromRequest } from '../middleware/auth.js';
  */
 export async function get(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const cosmos = getCosmosService();
         const favorites = await cosmos.getFavorites(userId);
 
@@ -35,7 +39,11 @@ export async function get(request: HttpRequest, context: InvocationContext): Pro
  */
 export async function sync(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        const userId = getUserIdFromRequest(request);
+        const authResult = authenticateRequest(request);
+        if (!authResult.success) {
+            return authResult.response;
+        }
+        const userId = authResult.user.userId;
         const { favorites } = await request.json() as { favorites: string[] };
 
         if (!Array.isArray(favorites)) {

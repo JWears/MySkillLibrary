@@ -27,7 +27,6 @@ export class AuthService {
         // Get API URL from configuration
         const config = vscode.workspace.getConfiguration('lexisSkills');
         this.apiBaseUrl = config.get<string>('apiBaseUrl', 'http://localhost:7071/api');
-        console.log('[AuthService] Constructed with apiBaseUrl:', this.apiBaseUrl);
 
         // Restore auth state from globalState (metadata only, not JWT)
         // Store the promise so we can await it later
@@ -38,9 +37,7 @@ export class AuthService {
      * Check if user is currently authenticated
      */
     isAuthenticated(): boolean {
-        const isAuth = this.authState !== null && this.authState.expiresAt > Date.now();
-        console.log('[AuthService] isAuthenticated:', isAuth, this.authState ? `expires: ${new Date(this.authState.expiresAt).toISOString()}` : 'no state');
-        return isAuth;
+        return this.authState !== null && this.authState.expiresAt > Date.now();
     }
 
     /**
