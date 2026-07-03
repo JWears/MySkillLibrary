@@ -6,6 +6,7 @@
     "COSMOS_ENDPOINT": "https://your-cosmos-account.documents.azure.com:443/",
     "COSMOS_KEY": "your-cosmos-key-here",
     "COSMOS_DATABASE": "lexis-skills",
+    "JWT_SECRET": "replace-with-a-strong-random-string-at-least-32-chars",
     "NODE_ENV": "development"
   },
   "Host": {

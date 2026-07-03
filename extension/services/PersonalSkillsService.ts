@@ -126,34 +126,29 @@ export class PersonalSkillsService {
             syncStatus: 'pending'
         };
 
-        const isAuthenticated = await this.ensureAuth();
-        console.log('[PersonalSkillsService] ensureAuth returned:', isAuthenticated);
-
-        if (isAuthenticated) {
+        if (await this.ensureAuth()) {
             try {
-                console.log('[PersonalSkillsService] Posting to API...');
                 const response = await this.apiService!.post<{ skill: Skill }>(
                     '/skills',
                     input
                 );
-                console.log('[PersonalSkillsService] API response:', response);
-                
+
                 // API created successfully - update with server data
                 const createdSkill = { ...response.skill, syncStatus: 'synced' as const };
                 await this.addToCache(createdSkill);
                 vscode.window.showInformationMessage(`Skill "${input.name}" saved to cloud`);
                 return createdSkill;
             } catch (error) {
-                console.error('[PersonalSkillsService] API error:', error);
+                console.warn('Failed to create skill via API, saving locally:', error);
                 vscode.window.showWarningMessage(`Could not sync "${input.name}" to cloud - saved locally`);
-                // Queue for sync — store the temp client ID so sync can clean up the local entry
-                await this.queueChange({ type: 'create', skillId: newSkill.id, data: input, timestamp: new Date().toISOString() });
+                // Fall through to local save + queue below
             }
         }
 
-        // Offline or API failed - save locally
-        console.log('[PersonalSkillsService] Saving locally');
+        // Offline, unauthenticated, or API failed - save locally and queue for later sync.
+        // The queued change carries the temp client ID so a later getAll() can reconcile it.
         await this.addToCache(newSkill);
+        await this.queueChange({ type: 'create', skillId: newSkill.id, data: input, timestamp: new Date().toISOString() });
         return newSkill;
     }
 
@@ -180,18 +175,19 @@ export class PersonalSkillsService {
                     `/skills/${skill.id}`,
                     skill
                 );
-                
+
                 const synced = { ...response.skill, syncStatus: 'synced' as const };
                 await this.updateInCache(synced);
                 return synced;
             } catch (error) {
                 console.warn('Failed to update skill via API, saving locally:', error);
-                await this.queueChange({ type: 'update', skillId: skill.id, data: skill, timestamp: new Date().toISOString() });
+                // Fall through to local save + queue below
             }
         }
 
-        // Offline or API failed - update locally
+        // Offline, unauthenticated, or API failed - update locally and queue for later sync
         await this.updateInCache(updatedSkill);
+        await this.queueChange({ type: 'update', skillId: skill.id, data: skill, timestamp: new Date().toISOString() });
         return updatedSkill;
     }
 
@@ -219,22 +215,30 @@ export class PersonalSkillsService {
             return false;
         }
 
+        // If this skill was created offline and never reached the server, just drop it
+        // locally and cancel its queued create — no server round-trip needed.
+        if (await this.cancelPendingCreate(skillId)) {
+            await this.removeFromCache(skillId);
+            return true;
+        }
+
         if (await this.ensureAuth()) {
             try {
                 await this.apiService!.delete(`/skills/${skillId}`);
-                
+
                 // API delete successful - remove from cache
                 await this.removeFromCache(skillId);
                 return true;
             } catch (error) {
                 console.warn('Failed to delete skill via API, queueing for sync:', error);
-                await this.queueChange({ type: 'delete', skillId, timestamp: new Date().toISOString() });
+                // Fall through to soft-delete + queue below
             }
         }
 
-        // Offline or API failed - mark for deletion
+        // Offline, unauthenticated, or API failed - mark for deletion and queue for later sync
         skills[index].syncStatus = 'pending';
         await this.context.globalState.update(STORAGE_KEY, skills);
+        await this.queueChange({ type: 'delete', skillId, timestamp: new Date().toISOString() });
         return true;
     }
 
@@ -293,10 +297,55 @@ export class PersonalSkillsService {
 
     // ========== Offline Change Queue ==========
 
+    /**
+     * Queue an offline change for later sync, collapsing redundant operations
+     * for the same skill so we never post/patch a temp client ID the server
+     * never saw, and consecutive edits don't pile up.
+     */
     private async queueChange(change: PendingChange): Promise<void> {
         const pending = this.context.globalState.get<PendingChange[]>(PENDING_CHANGES_KEY, []);
+
+        if (change.type === 'update') {
+            const pendingCreate = pending.find(c => c.skillId === change.skillId && c.type === 'create');
+            if (pendingCreate) {
+                // Skill isn't on the server yet — fold the edit into the pending create
+                pendingCreate.data = change.data;
+                await this.context.globalState.update(PENDING_CHANGES_KEY, pending);
+                return;
+            }
+            // Collapse consecutive updates down to the latest
+            const remaining = pending.filter(c => !(c.skillId === change.skillId && c.type === 'update'));
+            remaining.push(change);
+            await this.context.globalState.update(PENDING_CHANGES_KEY, remaining);
+            return;
+        }
+
+        if (change.type === 'delete') {
+            // A delete supersedes any queued update for the same skill
+            const remaining = pending.filter(c => !(c.skillId === change.skillId && c.type === 'update'));
+            remaining.push(change);
+            await this.context.globalState.update(PENDING_CHANGES_KEY, remaining);
+            return;
+        }
+
+        // create
         pending.push(change);
         await this.context.globalState.update(PENDING_CHANGES_KEY, pending);
+    }
+
+    /**
+     * Cancel a queued (not-yet-synced) create for a skill.
+     * @returns true if a pending create was found and removed
+     */
+    private async cancelPendingCreate(skillId: string): Promise<boolean> {
+        const pending = this.context.globalState.get<PendingChange[]>(PENDING_CHANGES_KEY, []);
+        const hasCreate = pending.some(c => c.skillId === skillId && c.type === 'create');
+        if (!hasCreate) {
+            return false;
+        }
+        const remaining = pending.filter(c => c.skillId !== skillId);
+        await this.context.globalState.update(PENDING_CHANGES_KEY, remaining);
+        return true;
     }
 
     /**

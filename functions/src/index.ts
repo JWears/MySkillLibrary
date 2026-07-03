@@ -10,6 +10,14 @@ import { favoritesHandlers } from './functions/favorites.js';
 import { usersHandlers } from './functions/users.js';
 import { authHandlers } from './functions/auth.js';
 
+// Health check endpoint (used by the extension's online/offline detection)
+app.http('health', {
+    methods: ['GET'],
+    authLevel: 'anonymous',
+    route: 'health',
+    handler: async () => ({ status: 200, jsonBody: { status: 'ok' } })
+});
+
 // Authentication endpoints
 app.http('authLogin', {
     methods: ['POST'],

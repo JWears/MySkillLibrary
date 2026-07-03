@@ -15,16 +15,18 @@ Azure Functions API for the Lexis Skills Library backend.
    cp local.settings.template.json local.settings.json
    ```
 
-2. Update `local.settings.json` with your Cosmos DB credentials:
+2. Update `local.settings.json` with your Cosmos DB credentials and a JWT secret:
    ```json
    {
      "Values": {
        "COSMOS_ENDPOINT": "https://your-account.documents.azure.com:443/",
        "COSMOS_KEY": "your-key-here",
-       "COSMOS_DATABASE": "lexis-skills"
+       "COSMOS_DATABASE": "lexis-skills",
+       "JWT_SECRET": "a-strong-random-string-at-least-32-chars"
      }
    }
    ```
+   `JWT_SECRET` is required and must be at least 32 characters, or `/auth/login` will fail.
 
 3. Install dependencies:
    ```bash
@@ -48,6 +50,10 @@ The API will be available at `http://localhost:7071/api/`
 
 | Method | Route | Description |
 |--------|-------|-------------|
+| GET | `/api/health` | Health check (online/offline detection) |
+| POST | `/api/auth/login` | Exchange GitHub token for a JWT |
+| GET | `/api/auth/me` | Get current user from JWT |
+| POST | `/api/auth/refresh` | Refresh an existing JWT |
 | GET | `/api/skills` | Get all skills for user |
 | GET | `/api/skills/{id}` | Get specific skill |
 | POST | `/api/skills` | Create new skill |
