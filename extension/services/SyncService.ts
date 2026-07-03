@@ -26,7 +26,6 @@ export class SyncService implements vscode.Disposable {
     ) {
         // Setup 401 handler to trigger re-authentication
         this.apiService.setOnUnauthorized(async () => {
-            console.log('Received 401 - attempting to re-authenticate...');
             const success = await this.authService.signIn();
             if (success) {
                 // Update token on ApiService
@@ -73,21 +72,18 @@ export class SyncService implements vscode.Disposable {
      */
     async syncPendingChanges(): Promise<void> {
         if (this.isSyncing) {
-            console.log('Sync already in progress, skipping...');
             return;
         }
 
         // Check if online
         const isOnline = await this.apiService.checkOnline();
         if (!isOnline) {
-            console.log('Offline, skipping sync');
             return;
         }
 
         // Ensure we have a valid auth token
         const hasAuth = await this.ensureAuthToken();
         if (!hasAuth) {
-            console.log('Not authenticated, skipping sync');
             return;
         }
 
@@ -98,12 +94,9 @@ export class SyncService implements vscode.Disposable {
             const pendingChanges = this.personalSkillsService.getPendingChanges();
 
             if (pendingChanges.length === 0) {
-                console.log('No pending changes to sync');
                 this.onSyncStatusChanged?.('synced');
                 return;
             }
-
-            console.log(`Syncing ${pendingChanges.length} pending changes...`);
 
             // Process each pending change, tracking which ones succeed
             const successIndices: number[] = [];
@@ -114,21 +107,18 @@ export class SyncService implements vscode.Disposable {
                         case 'create':
                             if (change.data) {
                                 await this.apiService.post('/skills', change.data);
-                                console.log('Synced created skill:', change.data);
                             }
                             break;
 
                         case 'update':
                             if (change.skillId && change.data) {
                                 await this.apiService.put(`/skills/${change.skillId}`, change.data);
-                                console.log('Synced updated skill:', change.skillId);
                             }
                             break;
 
                         case 'delete':
                             if (change.skillId) {
                                 await this.apiService.delete(`/skills/${change.skillId}`);
-                                console.log('Synced deleted skill:', change.skillId);
                             }
                             break;
                     }
@@ -146,7 +136,6 @@ export class SyncService implements vscode.Disposable {
             await this.personalSkillsService.getAll();
 
             this.onSyncStatusChanged?.('synced');
-            console.log('Sync completed successfully');
 
         } catch (error) {
             console.error('Sync failed:', error);

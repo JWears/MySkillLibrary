@@ -4,7 +4,7 @@ import { SkillsService } from './SkillsService';
 import { StorageService } from './StorageService';
 import { PersonalSkillsService } from './PersonalSkillsService';
 import { AuthService } from './AuthService';
-import { PersonalSkillDocumentProvider, PERSONAL_SKILL_SCHEME } from '../providers/PersonalSkillDocumentProvider';
+import { PersonalSkillDocumentProvider } from '../providers/PersonalSkillDocumentProvider';
 
 /**
  * Routes messages from webview to appropriate services

@@ -1,5 +1,5 @@
 import { CosmosClient, Container, Database } from '@azure/cosmos';
-import type { Skill } from '../types/skill.js';
+import type { Skill, PersonalSkillInput } from '../types/skill.js';
 
 /**
  * Cosmos DB Service
@@ -64,15 +64,17 @@ export class CosmosService {
         }
     }
 
-    async createSkill(skill: Omit<Skill, 'id'>, userId: string): Promise<Skill> {
-        const newSkill: Skill & { userId: string; createdAt: string; updatedAt: string } = {
-            ...skill,
+    async createSkill(input: PersonalSkillInput, userId: string): Promise<Skill> {
+        const now = new Date().toISOString();
+        const newSkill: Skill = {
+            ...input,
             id: `skill-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+            path: '',
             userId,
             isPersonal: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-        } as any;
+            createdAt: now,
+            updatedAt: now
+        };
 
         const { resource } = await this.skillsContainer.items.create(newSkill);
         return resource!;
@@ -84,12 +86,12 @@ export class CosmosService {
             return null;
         }
 
-        const updated = {
+        const updated: Skill = {
             ...existing,
             ...updates,
             id, // Ensure ID doesn't change
             updatedAt: new Date().toISOString()
-        } as any;
+        };
 
         const { resource } = await this.skillsContainer.item(id, userId).replace(updated);
         return resource || null;

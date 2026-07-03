@@ -11,7 +11,6 @@ function registerCommands(
     for (const cmd of commands) {
         const disposable = vscode.commands.registerCommand(cmd.id, cmd.handler);
         context.subscriptions.push(disposable);
-        console.log(`Registered command: ${cmd.id}`);
     }
 }
 
@@ -28,7 +27,6 @@ function registerWebviewProviders(
             def.provider
         );
         context.subscriptions.push(disposable);
-        console.log(`Registered webview provider: ${def.viewId}`);
     }
 }
 
@@ -39,10 +37,6 @@ export function bootstrap(
     context: vscode.ExtensionContext,
     registrations: ExtensionRegistrations
 ): void {
-    console.log('Bootstrapping Lexis Skills Library...');
-
     registerCommands(context, registrations.commands);
     registerWebviewProviders(context, registrations.webviewProviders);
-
-    console.log('Lexis Skills Library is now active');
 }

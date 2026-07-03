@@ -59,21 +59,17 @@ export class AuthService {
     async getAuthToken(): Promise<string | null> {
         // Wait for initialization to complete
         await this.initPromise;
-        
-        console.log('[AuthService] getAuthToken called, hasState:', !!this.authState);
+
         if (!this.authState) {
-            console.log('[AuthService] No auth state, returning null');
             return null;
         }
 
         // Check if token is about to expire (within 1 hour)
         const oneHour = 60 * 60 * 1000;
         if (this.authState.expiresAt - Date.now() < oneHour) {
-            console.log('[AuthService] Token expiring soon, refreshing...');
             await this.tryRefreshToken();
         }
 
-        console.log('[AuthService] Returning token:', this.authState?.jwt ? 'present' : 'null');
         return this.authState?.jwt ?? null;
     }
 
@@ -228,7 +224,6 @@ export class AuthService {
      * Restore auth state from storage on startup
      */
     private async restoreAuthState(): Promise<void> {
-        console.log('[AuthService] Restoring auth state...');
         const storedState = this.context.globalState.get<{
             userId: string;
             name: string;
@@ -236,15 +231,11 @@ export class AuthService {
         }>(AuthService.AUTH_STATE_KEY);
 
         if (!storedState) {
-            console.log('[AuthService] No stored state found');
             return;
         }
 
-        console.log('[AuthService] Found stored state for:', storedState.userId, 'expires:', new Date(storedState.expiresAt).toISOString());
-
         // Check if still valid
         if (storedState.expiresAt <= Date.now()) {
-            console.log('[AuthService] Token expired, attempting refresh...');
             // Expired, try to refresh
             await this.tryRefreshToken();
             return;
@@ -253,11 +244,9 @@ export class AuthService {
         // Restore JWT from secrets
         const jwt = await this.context.secrets.get(AuthService.JWT_SECRET_KEY);
         if (!jwt) {
-            console.log('[AuthService] No JWT in secrets storage');
             return;
         }
 
-        console.log('[AuthService] Auth state restored successfully');
         this.authState = {
             jwt,
             ...storedState,

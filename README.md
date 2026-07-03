@@ -56,10 +56,15 @@ Once you have a skill open, you can attach it to your Copilot Chat conversation:
 
 ## Available Skills
 
-| Skill | Description |
-|-------|-------------|
-| Localization Guardrail | Regional translation workflow and RESX conventions |
-| *(More coming soon)* | |
+| Skill | Category | Description |
+|-------|----------|-------------|
+| Regional Translation Workflow | localization | Region-specific wording via approved localization mechanisms and RESX conventions |
+| Regionalized Components Pattern | localization | Region-specific Angular component overrides without duplication |
+| Region NgIf Directives | localization | Region-specific rendering via `*regionNgIf` / `*regionNgIfNot` directives |
+| Regional-Specific Styling Changes | localization | Isolated region styling via approved LESS mixin + region scoping |
+| Angular Component Standards | architecture | LexisNexis Angular component coding standards |
+| Dark Mode Styling | architecture | Dark styles scoped to `body[data-ln-theme="dark"]` with canonical palette tokens |
+| Code Review Checklist | code-quality | Standardized checklist for consistent pull request reviews |
 
 ## Commands
 
@@ -117,15 +122,20 @@ npm run package   # Creates .vsix file
 ## Architecture
 
 ```
-src/                          webview-ui/src/
-├── services/                 ├── hooks/
-│   ├── SkillsService.ts     │   ├── useSkills.ts
-│   ├── StorageService.ts    │   └── useFavorites.ts
-│   └── MessageRouter.ts     ├── components/
-├── providers/                │   ├── SkillsList.tsx
-│   └── SkillsViewProvider.ts│   ├── SkillItem.tsx
-└── types/skill.ts            │   └── SearchBox.tsx
-                              └── App.tsx
+extension/                     webview-ui/src/
+├── services/                  ├── hooks/
+│   ├── SkillsService.ts       │   ├── useSkills.ts
+│   ├── StorageService.ts      │   ├── useFavorites.ts
+│   ├── PersonalSkillsService.ts│   ├── usePersonalSkills.ts
+│   ├── ApiService.ts          │   ├── useSyncStatus.ts
+│   ├── AuthService.ts         │   └── useAuth.ts
+│   ├── SyncService.ts         ├── components/
+│   └── MessageRouter.ts       └── App.tsx
+├── providers/
+│   ├── SkillsViewProvider.ts  functions/            (Azure Functions API)
+│   └── PersonalSkillDocumentProvider.ts
+├── types/                     shared-types/         (single source of truth
+└── bootstrap.ts                                      for shared types)
 ```
 
 **Extension ↔ Webview Communication**: `postMessage` with typed command objects.

@@ -1,6 +1,6 @@
 import { HttpRequest, HttpResponseInit } from '@azure/functions';
 import { verifyToken } from '../services/jwt.js';
-import { AuthenticatedUser, AuthResult } from '../types/auth.js';
+import { AuthResult } from '../types/auth.js';
 
 // Re-export for convenience
 export type { AuthResult };
@@ -80,19 +80,6 @@ export function authenticateRequest(request: HttpRequest): AuthResult {
             }
         };
     }
-}
-
-/**
- * Get authenticated user from request, or null if not authenticated
- * 
- * Useful for endpoints that work for both authenticated and anonymous users
- * 
- * @param request - HTTP request
- * @returns User info if authenticated, null otherwise
- */
-export function getAuthenticatedUser(request: HttpRequest): AuthenticatedUser | null {
-    const result = authenticateRequest(request);
-    return result.success ? result.user : null;
 }
 
 /**

@@ -80,10 +80,7 @@ export async function create(request: HttpRequest, context: InvocationContext): 
             return authResult.response;
         }
         const userId = authResult.user.userId;
-        context.log(`[create] userId: ${userId}`);
-        
         const body = await request.json() as PersonalSkillInput;
-        context.log(`[create] body:`, JSON.stringify(body));
 
         if (!body.name || !body.content) {
             return {
@@ -93,9 +90,7 @@ export async function create(request: HttpRequest, context: InvocationContext): 
         }
 
         const cosmos = getCosmosService();
-        context.log(`[create] Calling cosmos.createSkill...`);
-        const skill = await cosmos.createSkill(body as any, userId);
-        context.log(`[create] Created skill:`, JSON.stringify(skill));
+        const skill = await cosmos.createSkill(body, userId);
 
         return {
             status: 201,

@@ -39,7 +39,6 @@ export class ApiService {
     constructor(baseUrl: string = 'http://localhost:7071/api') {
         // Normalize: strip trailing slash to ensure clean concatenation
         this.baseUrl = baseUrl.replace(/\/+$/, '');
-        console.log('[ApiService] Initialized with baseUrl:', this.baseUrl);
     }
 
     /**
@@ -114,8 +113,6 @@ export class ApiService {
     ): Promise<T> {
         const normalizedPath = this.normalizePath(path);
         const fullUrl = this.baseUrl + normalizedPath;
-
-        console.log(`[ApiService] ${method} ${fullUrl}`);
 
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',

@@ -116,8 +116,6 @@ export class PersonalSkillsService {
      * @returns The created skill with generated ID
      */
     async create(input: PersonalSkillInput): Promise<Skill> {
-        console.log('[PersonalSkillsService] Creating skill:', input.name);
-        
         const newSkill: Skill = {
             ...input,
             id: this.generateId(),
