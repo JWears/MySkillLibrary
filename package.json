@@ -1,0 +1,37 @@
+{
+  "name": "lexis-skill-library-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "overrides": {
+    "@nestjs/platform-express": {
+      "multer": "2.5.0"
+    }
+  },
+  "scripts": {
+    "postinstall": "nx run data-access:generate",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "serve:api": "nx serve api",
+    "package:extension": "nx package extension",
+    "db:generate": "nx run data-access:generate",
+    "db:migrate": "nx run data-access:migrate",
+    "db:deploy": "nx run data-access:deploy",
+    "db:seed": "nx run data-access:seed",
+    "db:reset": "nx run data-access:reset",
+    "graph": "nx graph"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "nx": "24.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

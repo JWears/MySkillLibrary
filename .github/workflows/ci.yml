@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx nx run-many -t typecheck,test,build --output-style=static
+      - run: npx nx package extension --output-style=static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexis-skills-library-vsix
+          path: dist/packages/*.vsix
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: api-runtime
+          push: false
+          tags: lexis-skills-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

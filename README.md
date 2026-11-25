@@ -1,162 +1,120 @@
 # Lexis Skills Library
 
-A Visual Studio Code extension that provides Lexis developers with a centralized library of reusable AI prompts, coding standards, and workflow guardrails for use with GitHub Copilot.
+An Nx monorepo containing a VS Code skills-library extension, its React webview, and a container-native NestJS API backed by PostgreSQL.
 
-## Features
+## Workspace
 
-- **Skills Browser** - Browse available skills in a dedicated sidebar panel
-- **Markdown Preview** - Click any skill to view it in a formatted markdown preview
-- **Copilot Integration** - Easily attach skills to your Copilot Chat conversations
+```text
+apps/
+├── api/             NestJS 11 REST API using Express
+├── extension/       VS Code extension, bundled skills, and packaged webview
+└── webview-ui/      React/Vite webview
+libs/
+├── data-access/     Prisma 7 client, PostgreSQL schema, migrations, and seed
+└── shared-types/    Shared extension/webview/API contracts
+```
 
-## Installation
+The extension communicates with the webview through typed `postMessage` messages. Personal skills, user profiles, and favorites are synchronized through the API; offline extension storage remains the fallback.
 
-### From VSIX (Development)
-1. Download the `.vsix` file
-2. In VS Code, open Command Palette (`Ctrl+Shift+P`)
-3. Run `Extensions: Install from VSIX...`
-4. Select the downloaded file
+## Prerequisites
 
-### From Marketplace (Coming Soon)
-Search for "Lexis Skills Library" in the VS Code Extensions marketplace.
+- Node.js 22.12 or newer
+- npm 11 or newer
+- VS Code 1.85 or newer
+- Docker with Compose for the local API stack
 
-## Usage
+## Install and verify
 
-### Browsing Skills
-
-1. Click the **Lexis Skills Library** icon in the Activity Bar (left sidebar)
-2. Browse the list of available skills
-3. Click any skill to open it in markdown preview
-
-### Using Skills with GitHub Copilot Chat
-
-Once you have a skill open, you can attach it to your Copilot Chat conversation:
-
-#### Method 1: Using #file Reference
-1. Open a skill from the Skills Library
-2. In Copilot Chat, type `#file:` and select the skill file
-3. Ask your question - Copilot will use the skill as context
-
-#### Method 2: Using the Attach Button
-1. Open a skill from the Skills Library
-2. In Copilot Chat, click the **📎 Attach** button (or press `Ctrl+/`)
-3. Select **File** and choose the open skill
-4. Ask your question
-
-#### Method 3: Drag and Drop
-1. Open a skill from the Skills Library
-2. Drag the skill tab into the Copilot Chat input
-3. Ask your question
-
-### Example Workflow
-
-1. Open the **Localization Guardrail** skill
-2. In Copilot Chat, attach the skill using `#file:localization-guardrail.md`
-3. Ask: "I need to add a translation key for 'Submit Form' button"
-4. Copilot will follow the patterns defined in the skill
-
-## Available Skills
-
-| Skill | Category | Description |
-|-------|----------|-------------|
-| Regional Translation Workflow | localization | Region-specific wording via approved localization mechanisms and RESX conventions |
-| Regionalized Components Pattern | localization | Region-specific Angular component overrides without duplication |
-| Region NgIf Directives | localization | Region-specific rendering via `*regionNgIf` / `*regionNgIfNot` directives |
-| Regional-Specific Styling Changes | localization | Isolated region styling via approved LESS mixin + region scoping |
-| Angular Component Standards | architecture | LexisNexis Angular component coding standards |
-| Dark Mode Styling | architecture | Dark styles scoped to `body[data-ln-theme="dark"]` with canonical palette tokens |
-| Code Review Checklist | code-quality | Standardized checklist for consistent pull request reviews |
-
-## Commands
-
-| Command | Description |
-|---------|-------------|
-| `Lexis Skills: Open Skill` | Open the selected skill in preview |
-| `Lexis Skills: Refresh Skills` | Refresh the skills list |
-
-## Contributing
-
-### Adding New Skills
-
-1. Create a new `.md` file in the `skills/` folder
-2. Follow the skill template format (see existing skills)
-3. Rebuild and test the extension
-
-### Skill Naming Convention
-
-- Use lowercase with hyphens: `my-new-skill.md`
-- The display name is auto-generated: "My New Skill"
-
-## Development
-
-### Prerequisites
-- Node.js 18+
-- VS Code 1.85+
-
-### Setup
 ```bash
-npm install                    # Extension dependencies
-cd webview-ui && npm install   # React webview dependencies
+npm install
+npm run typecheck
+npm test
+npm run build
 ```
 
-### Build & Run
+Nx can run an individual project or only affected projects:
+
 ```bash
-npm run compile                # Build extension + webview
-npm run watch                  # Watch mode (extension only)
-cd webview-ui && npm run dev   # Webview dev server (hot reload)
+npx nx show projects
+npx nx graph
+npx nx test api
+npx nx affected -t typecheck,test,build
 ```
 
-Press `F5` in VS Code to launch Extension Development Host.
+## Local API and PostgreSQL
 
-### Testing
+The simplest local setup runs PostgreSQL, applies the committed Prisma migrations, and starts the NestJS API:
+
 ```bash
-cd webview-ui && npm test           # Watch mode
-cd webview-ui && npm test -- --run  # Single run
-cd webview-ui && npm test -- --coverage
+cp .env.example .env
+docker compose up --build
 ```
 
-### Package
+- API: `http://localhost:7071/api`
+- Liveness: `http://localhost:7071/api/health`
+- Readiness: `http://localhost:7071/api/ready`
+- Swagger UI: `http://localhost:7071/api/docs` when `ENABLE_SWAGGER=true`
+
+For a locally installed PostgreSQL server:
+
 ```bash
-npm run package   # Creates .vsix file
+npm run db:deploy
+npm run db:seed
+npm run serve:api
 ```
 
-## Architecture
+`db:reset` is intended only for disposable development databases. This project has no production Cosmos data to migrate; PostgreSQL starts from the committed schema and optional seed.
 
-```
-extension/                     webview-ui/src/
-├── services/                  ├── hooks/
-│   ├── SkillsService.ts       │   ├── useSkills.ts
-│   ├── StorageService.ts      │   ├── useFavorites.ts
-│   ├── PersonalSkillsService.ts│   ├── usePersonalSkills.ts
-│   ├── ApiService.ts          │   ├── useSyncStatus.ts
-│   ├── AuthService.ts         │   └── useAuth.ts
-│   ├── SyncService.ts         ├── components/
-│   └── MessageRouter.ts       └── App.tsx
-├── providers/
-│   ├── SkillsViewProvider.ts  functions/            (Azure Functions API)
-│   └── PersonalSkillDocumentProvider.ts
-├── types/                     shared-types/         (single source of truth
-└── bootstrap.ts                                      for shared types)
+## Extension development
+
+Press `F5` and select **Run Extension**. The launch task builds shared types, the React webview, and the extension bundle through Nx.
+
+Package an installable VSIX:
+
+```bash
+npm run package:extension
 ```
 
-**Extension ↔ Webview Communication**: `postMessage` with typed command objects.
+The artifact is written to `dist/packages/lexis-skills-library.vsix`.
 
-## Adding Skills
+To add an enterprise skill, create a Markdown file under `apps/extension/skills` with frontmatter:
 
-1. Create `skills/my-skill.md` with frontmatter:
 ```markdown
 ---
 category: testing
-tags: [unit-tests, jest]
+tags: [unit-tests, vitest]
 version: 1.0.0
 ---
-# My Skill Title
-Content here...
+# Skill title
+Skill content
 ```
 
-2. Rebuild: `npm run compile`
+## Containers
 
-### Valid Categories
-`localization` | `testing` | `security` | `performance` | `architecture` | `code-quality` | `devops` | `documentation` | `debugging` | `refactoring`
+The root multi-stage `Dockerfile` provides these targets:
+
+- `api-runtime`: production NestJS API image
+- `migration-runner`: one-shot Prisma migration image
+- `extension-artifact`: VSIX build artifact
+- `webview-artifact`: compiled webview assets
+- `shared-types-artifact`: compiled shared contracts
+
+Only PostgreSQL and the API are long-running Compose services. The extension, webview, and shared types are build artifacts rather than servers.
+
+## API routes
+
+| Method | Route | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Process liveness |
+| GET | `/api/ready` | PostgreSQL readiness |
+| POST | `/api/auth/login` | Exchange a GitHub token for an API JWT |
+| GET | `/api/auth/me` | Get the authenticated user |
+| POST | `/api/auth/refresh` | Refresh an API JWT |
+| GET/POST | `/api/skills` | List or create personal skills |
+| GET/PUT/DELETE | `/api/skills/:id` | Read, update, or delete an owned skill |
+| GET | `/api/marketplace` | List approved public skills |
+| GET/POST | `/api/favorites` | Read or replace favorites |
+| GET | `/api/users/me` | Get the user profile |
 
 ## License
 

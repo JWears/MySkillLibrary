@@ -1,0 +1,13 @@
+.git
+.github
+.nx
+.vscode
+node_modules
+dist
+**/dist
+**/node_modules
+*.vsix
+.env
+.env.*
+!.env.example
+legacy

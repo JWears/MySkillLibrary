@@ -1,76 +1,31 @@
-# LexisNexis Skills Library - VS Code Extension
-
-## Project Overview
-VS Code extension providing a searchable library of reusable AI prompts and coding standards. Skills are markdown files with frontmatter metadata, displayed in a React webview.
-
-## Technology Stack
-- **Extension**: TypeScript, VS Code Extension API
-- **Webview UI**: React 18, Vite, @vscode/webview-ui-toolkit
-- **Storage**: VS Code `globalState` for favorites/settings
-- **Icons**: @vscode/codicons
+# Lexis Skills Library
 
 ## Architecture
-```
-src/                          webview-ui/src/
-├── services/                 ├── hooks/
-│   ├── SkillsService.ts     │   ├── useSkills.ts
-│   ├── StorageService.ts    │   └── useFavorites.ts
-│   └── MessageRouter.ts     ├── components/
-├── providers/                │   ├── SkillsList.tsx
-│   └── SkillsViewProvider.ts│   ├── SkillItem.tsx
-└── types/skill.ts            │   └── SearchBox.tsx
-                              └── App.tsx
-```
 
-**Message flow**: Extension ↔ Webview via `postMessage` with typed commands.
+- Nx/npm workspace with one root lockfile.
+- `apps/extension`: TypeScript VS Code extension.
+- `apps/webview-ui`: React/Vite webview bundled into the extension.
+- `apps/api`: NestJS 11 REST API using Express.
+- `libs/data-access`: Prisma/PostgreSQL schema and database service.
+- `libs/shared-types`: shared domain and message contracts.
 
-## Data Model
-```typescript
-interface Skill {
-  id: string;
-  title: string;
-  path: string;
-  category?: SkillCategory;
-  tags?: string[];
-  version?: string;
-}
+## Commands
 
-type SkillCategory = 'localization' | 'testing' | 'security' | 'performance' |
-  'architecture' | 'code-quality' | 'devops' | 'documentation' | 'debugging' | 'refactoring';
-```
-
-## Coding Standards
-- TypeScript strict mode
-- Async/await over Promises
-- Services pattern (single responsibility)
-- React hooks for state management
-- Error handling with VS Code notifications
-
-## Testing (Vitest + React Testing Library)
 ```bash
-cd webview-ui && npm test -- --run
-```
-- Test behavior, not implementation
-- Use `rerender()` to test both branches
-- Avoid CSS class assertions
-- Mock VS Code API in `webview-ui/src/test/setup.ts`
-
-## Key Patterns
-
-**Optimistic Updates** (favorites):
-```typescript
-setFavorites(prev => prev.includes(id) 
-  ? prev.filter(f => f !== id) 
-  : [...prev, id]);
-vscode.postMessage({ command: 'toggleFavorite', skillId: id });
+npm run typecheck
+npm test
+npm run build
+npx nx affected -t typecheck,test,build
 ```
 
-**stopPropagation** (nested click handlers):
-```typescript
-<button onClick={(e) => { e.stopPropagation(); onToggle(); }}>
-```
+Use Nx project targets instead of adding nested installs or lockfiles. Keep the existing `/api` route and JSON response contracts compatible with the extension.
 
-## Security
-- Sanitize skill content before webview render
-- Strict CSP for webviews
-- No secrets in skill files
+## Standards
+
+- TypeScript strict mode and explicit public types.
+- Use Nest controllers for transport logic and services for behavior.
+- Keep database access inside `libs/data-access`.
+- Validate API DTOs and enforce ownership in database queries.
+- Keep secrets in environment variables; never commit `.env` files.
+- Add or update Vitest tests for behavior changes.
+- Preserve the webview CSP and VS Code `SecretStorage` usage.

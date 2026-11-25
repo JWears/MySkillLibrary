@@ -4,19 +4,16 @@
     "target": "ES2022",
     "lib": ["ES2022"],
     "types": ["node"],
-    "outDir": "dist",
-    "rootDir": "extension",
+    "outDir": "dist/types",
+    "rootDir": "src",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "declaration": true,
-    "sourceMap": true,
-    "paths": {
-      "@lexis/shared-types": ["./shared-types/src/index.ts"]
-    }
+    "sourceMap": true
   },
-  "include": ["extension/**/*"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
 }

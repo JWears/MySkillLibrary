@@ -1,7 +1,7 @@
 import { OnUnauthorizedCallback } from '../types/auth';
 
 /**
- * API Service for making HTTP requests to the Azure Functions backend
+ * API Service for making HTTP requests to the NestJS backend
  * 
  * Handles:
  * - HTTP requests with proper headers

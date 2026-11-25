@@ -1,0 +1,33 @@
+{
+  "name": "webview-ui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/webview-ui/src",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["shared-types:build"],
+      "outputs": ["{workspaceRoot}/apps/extension/dist/webview-ui"],
+      "options": {
+        "command": "tsc -p tsconfig.json && vite build",
+        "cwd": "apps/webview-ui"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["shared-types:build"],
+      "options": {
+        "command": "vitest run --config vitest.config.ts",
+        "cwd": "apps/webview-ui"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["shared-types:build"],
+      "options": {
+        "command": "tsc -p apps/webview-ui/tsconfig.json --noEmit"
+      }
+    }
+  },
+  "tags": ["type:app", "platform:webview"]
+}

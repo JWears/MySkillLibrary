@@ -1,0 +1,55 @@
+name: lexis-skill-library
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lexis_skills
+      POSTGRES_USER: lexis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lexis}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lexis -d lexis_skills"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: migration-runner
+    environment:
+      DATABASE_URL: postgresql://lexis:${POSTGRES_PASSWORD:-lexis}@postgres:5432/lexis_skills
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      target: api-runtime
+    environment:
+      DATABASE_URL: postgresql://lexis:${POSTGRES_PASSWORD:-lexis}@postgres:5432/lexis_skills
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-production-1234}
+      HOST: 0.0.0.0
+      PORT: 3000
+      NODE_ENV: ${NODE_ENV:-development}
+      ENABLE_SWAGGER: ${ENABLE_SWAGGER:-true}
+    ports:
+      - "7071:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres-data:
