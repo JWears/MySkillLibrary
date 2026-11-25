@@ -1,8 +1,0 @@
-# API local settings (contains secrets)
-local.settings.json
-
-# Build output
-dist/
-
-# Dependencies
-node_modules/
