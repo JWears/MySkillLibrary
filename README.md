@@ -1,6 +1,6 @@
-# Lexis Skills Library
+# Skill Library
 
-An Nx monorepo containing a VS Code skills-library extension, its React webview, and a container-native NestJS API backed by PostgreSQL.
+A personal VS Code library for reusable agent skills, prompts, and coding standards. The Nx workspace contains the extension, a React webview, and a NestJS API backed by PostgreSQL.
 
 - [Application architecture](docs/application-architecture.md) traces the React webview, VS Code extension, API routes, and Prisma calls.
 - [Nx and PostgreSQL learning guide](docs/nx-and-postgres-guide.md) covers workspace commands, local startup, and the Cosmos DB migration.
@@ -80,9 +80,11 @@ Package an installable VSIX:
 npm run package:extension
 ```
 
-The artifact is written to `dist/packages/lexis-skills-library.vsix`.
+The artifact is written to `dist/packages/my-skill-library.vsix`.
 
-To add an enterprise skill, create a Markdown file under `apps/extension/skills` with frontmatter:
+The renamed build has its own VS Code extension ID, storage, and sign-in. Keep the previous installation while recovering any local-only skills, pending changes, or favorites you want to retain. Set a custom API URL under `skillLibrary.apiBaseUrl`. The renamed Compose project also creates its own database volume, so keep the previous volume if you need its data.
+
+To add a bundled skill, create a Markdown file under `apps/extension/skills` with frontmatter:
 
 ```markdown
 ---
@@ -123,4 +125,4 @@ Only PostgreSQL and the API are long-running Compose services. The extension, we
 
 ## License
 
-Internal LexisNexis use only.
+Keep this repository private. Inherited material remains subject to its original usage restrictions.

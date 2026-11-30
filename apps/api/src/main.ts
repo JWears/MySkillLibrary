@@ -23,7 +23,7 @@ async function bootstrap(): Promise<void> {
 
   if (config.get<string>('ENABLE_SWAGGER') === 'true') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Lexis Skills API')
+      .setTitle('Skill Library API')
       .setVersion('1.0')
       .addBearerAuth()
       .build();
@@ -33,7 +33,7 @@ async function bootstrap(): Promise<void> {
   const host = config.getOrThrow<string>('HOST');
   const port = config.getOrThrow<number>('PORT');
   await app.listen(port, host);
-  new Logger('Bootstrap').log(`Lexis Skills API listening on http://${host}:${port}/api`);
+  new Logger('Bootstrap').log(`Skill Library API listening on http://${host}:${port}/api`);
 }
 
 void bootstrap();

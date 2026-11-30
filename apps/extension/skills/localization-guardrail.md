@@ -34,10 +34,10 @@ Applies to:
 - Dictionary scaffold: `dictionary.i18n.ts`
 - Build/update script: `npm run translate` (must be run after RESX edits)
 
-## Workflow For Changing a Translation (Example: Add ® Trademark to LexisNexis Logo)
-1. Identify key (e.g., `DeliveryInputs_CoreFunctionality_UIText_LexisNexisLogo`).
+## Workflow for Changing a Translation
+1. Identify the key, such as `Branding_Header_UIText_ProductLogo`.
 2. Update neutral if global change is intended; otherwise ONLY update regional RESX (`Resource.en-UK.resx`) value:
-   - Set value to: `LexisNexis® logo` using `LexisNexis&reg; logo` in RESX XML.
+   - Encode the trademark symbol as `&reg;` in RESX XML, for example `Example Product&reg; logo`.
 3. Run `npm run translate` (or designated script) to regenerate `translations.ts`.
 4. Commit both the RESX change and generated files in the same PR.
 5. Verify no hard-coded fallback is added in code.
@@ -76,22 +76,22 @@ When a translation requires rich formatting (bold, superscript, links, etc.) tha
 ### RESX Format with CDATA
 Use `<![CDATA[...]]>` to wrap HTML content, allowing raw HTML tags without XML escaping:
 ```xml
-<data name="ExploreModeDeepResearchDescription" xml:space="preserve">
-    <value><![CDATA[Deep Research <b>cannot</b> be combined with LexisNexis<sup>®</sup> content or attached files. Remove LexisNexis<sup>®</sup> content and any attached files to continue.]]></value>
-    <comment>Explore Mode Deep Research Description Content</comment>
+<data name="ExportPreviewDescription" xml:space="preserve">
+    <value><![CDATA[Export preview <b>requires</b> a saved draft. Save your changes to continue.]]></value>
+    <comment>Explains why a draft must be saved before previewing an export.</comment>
 </data>
 ```
 
 ### Generated Translation Output
 The translation bundle (`translations.ts`) will contain the raw HTML string without extra encoding:
 ```ts
-ExploreModeDeepResearchDescription: "Deep Research <b>cannot</b> be combined with LexisNexis<sup>®</sup> content or attached files. Remove LexisNexis<sup>®</sup> content and any attached files to continue.",
+ExportPreviewDescription: "Export preview <b>requires</b> a saved draft. Save your changes to continue.",
 ```
 
 ### Angular Template Usage
 Bind the translation to the element using `[innerHTML]`:
 ```html
-<p [innerHTML]="translations.ExploreModeDeepResearchDescription"></p>
+<p [innerHTML]="translations.ExportPreviewDescription"></p>
 ```
 
 ### When to Use CDATA vs HTML Entities
@@ -133,7 +133,7 @@ const selectedDocumentText = this.translations.SelectedDocuments;
 ## Anti-Patterns
 | Pattern | Problem | Correction |
 |---------|---------|-----------|
-| `const txt = "LexisNexis® logo";` | Hard-coded region-specific string | Use localized resource key |
+| `const txt = "Example Product® logo";` | Hard-coded region-specific string | Use localized resource key |
 | Conditional region check returning literal string | Logic scatter; violates single localization source | Put value in region RESX |
 | Forgot to run `npm run translate` | Stale generated bundle | Run script & commit changes |
 | Using `&lt;b&gt;` entities in RESX for HTML | Double-encoded output; tags render as text | Use CDATA with raw HTML tags |

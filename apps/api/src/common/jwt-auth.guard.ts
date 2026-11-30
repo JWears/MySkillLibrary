@@ -28,7 +28,7 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwt.verifyAsync<TokenPayload>(authorization.slice(7), {
-        issuer: 'lexis-skills-api'
+        issuer: 'skill-library-api'
       });
       (request as AuthenticatedRequest).user = { userId: payload.sub, name: payload.name };
       return true;

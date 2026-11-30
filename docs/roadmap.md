@@ -2,7 +2,7 @@
 
 ## Project goal
 
-Turn the former LexisNexis project into **Skill Library**, a general-purpose VS Code extension for maintaining a personal collection of reusable agent skills. The first useful version should let me find a skill, read what it does, install it into a workspace, and manage it later. Sharing, feedback, and recommendations can build on that workflow once it works end to end.
+Build **Skill Library**, a general-purpose VS Code extension for maintaining a personal collection of reusable agent skills. The first useful version should let me find a skill, read what it does, install it into a workspace, and manage it later. Sharing, feedback, and recommendations can build on that workflow once it works end to end.
 
 ## Starting point
 
@@ -10,9 +10,9 @@ The current extension can browse and search bundled Markdown, preview skills, cr
 
 ## Milestone 1 Rebrand and prepare the collection
 
-- [ ] Use **Skill Library** as the working product name. Update the extension name, publisher and identifiers, sidebar labels, documentation, and package and container names as appropriate.
+- [x] Use **Skill Library** as the working product name. Update the extension name, publisher and identifiers, sidebar labels, documentation, and package and container names.
 - [ ] Inventory bundled skills, examples, icons, and documentation for employer-specific material. Keep, rewrite, or replace each item based on its provenance and whether it is suitable for the personal project. Review the existing license notice before any redistribution.
-- [ ] Decide how to preserve local skills, pending changes, favorites, and settings before changing the VS Code extension ID or storage keys. Test an upgrade with existing data and a clean install.
+- [ ] Verify recovery of any local skills, pending changes, and favorites worth carrying over from the previous extension installation. Reapply custom API settings under `skillLibrary.apiBaseUrl`.
 - [ ] Keep the existing Nx, NestJS, and PostgreSQL setup available. Make the core library usable locally without GitHub sign-in or a running API. Sync can remain optional.
 
 **Done when** a packaged build opens as Skill Library, ships with a sample skill suitable for this project, and has a verified path for preserving any personal data I want to keep.
@@ -41,4 +41,4 @@ The current extension can browse and search bundled Markdown, preview skills, cr
 
 ## Next work
 
-Start with the rebrand inventory and one personally owned sample skill. Use that sample to prove search, preview, and workspace installation before expanding the catalog. A public marketplace, an analytics dashboard, and automatic chat recommendations can wait until that first workflow earns its place.
+Finish reviewing the inherited material and choose one personally owned sample skill. Use that sample to prove search, preview, and workspace installation before expanding the catalog. A public marketplace, an analytics dashboard, and automatic chat recommendations can wait until that first workflow earns its place.

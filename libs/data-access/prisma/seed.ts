@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { DatabaseService } from '../src/database.service.js';
 
-const databaseUrl = process.env.DATABASE_URL ?? 'postgresql://lexis:lexis@localhost:5432/lexis_skills';
+const databaseUrl = process.env.DATABASE_URL ?? 'postgresql://skill_library:skill_library@127.0.0.1:5432/skill_library';
 const database = new DatabaseService(databaseUrl);
 
 async function seed(): Promise<void> {

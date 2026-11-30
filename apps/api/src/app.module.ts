@@ -17,7 +17,7 @@ import { validateEnvironment } from './config.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { issuer: 'lexis-skills-api', expiresIn: '7d' }
+        signOptions: { issuer: 'skill-library-api', expiresIn: '7d' }
       })
     }),
     DatabaseModule,

@@ -18,9 +18,9 @@ describe('SkillsList', () => {
         vi.clearAllMocks();
     });
 
-    it('renders enterprise skills in collapsible section', () => {
+    it('renders bundled skills in a collapsible section', () => {
         render(<SkillsList {...defaultProps} />);
-        expect(screen.getByText('Enterprise Skills')).toBeInTheDocument();
+        expect(screen.getByText('Bundled Skills')).toBeInTheDocument();
         expect(screen.getByText('Angular Component Standards')).toBeInTheDocument();
     });
 

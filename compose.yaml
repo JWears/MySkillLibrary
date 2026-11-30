@@ -1,18 +1,18 @@
-name: lexis-skill-library
+name: skill-library
 
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: lexis_skills
-      POSTGRES_USER: lexis
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lexis}
+      POSTGRES_DB: skill_library
+      POSTGRES_USER: skill_library
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skill_library}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lexis -d lexis_skills"]
+      test: ["CMD-SHELL", "pg_isready -U skill_library -d skill_library"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -22,7 +22,7 @@ services:
       context: .
       target: migration-runner
     environment:
-      DATABASE_URL: postgresql://lexis:${POSTGRES_PASSWORD:-lexis}@postgres:5432/lexis_skills
+      DATABASE_URL: postgresql://skill_library:${POSTGRES_PASSWORD:-skill_library}@postgres:5432/skill_library
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,7 +33,7 @@ services:
       context: .
       target: api-runtime
     environment:
-      DATABASE_URL: postgresql://lexis:${POSTGRES_PASSWORD:-lexis}@postgres:5432/lexis_skills
+      DATABASE_URL: postgresql://skill_library:${POSTGRES_PASSWORD:-skill_library}@postgres:5432/skill_library
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-production-1234}
       HOST: 0.0.0.0
       PORT: 3000

@@ -1,6 +1,6 @@
-# Learning Nx and PostgreSQL in Lexis Skill Library
+# Learning Nx and PostgreSQL in Skill Library
 
-This guide uses the Lexis Skills Library to explain how Nx builds and tests a monorepo, how the NestJS API stores data through Prisma, and how to run the stack locally. The repository was already a monorepo. The migration gave its projects a shared npm install, an explicit build pipeline, and a PostgreSQL backend.
+This guide uses Skill Library to explain how Nx builds and tests a monorepo, how the NestJS API stores data through Prisma, and how to run the stack locally. The repository was already a monorepo. The migration gave its projects a shared npm install, an explicit build pipeline, and a PostgreSQL backend.
 
 ## Start the local stack
 
@@ -17,7 +17,7 @@ Expect `{"status":"ok"}` from health, `{"status":"ready"}` from readiness, and `
 
 In [compose.yaml](../compose.yaml), PostgreSQL starts first. Once it is healthy, a one-shot container applies the committed Prisma migrations. Nest starts after that container exits successfully. `docker compose ps -a` should show `postgres` and `api` healthy and `migrate` exited with code 0. Use `docker compose logs migrate api` if startup fails. See [Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/).
 
-Compose has defaults for local development. It publishes the API on loopback port `7071` and PostgreSQL on loopback port `5432`. Set `API_PORT` or `POSTGRES_PORT` in the shell or a root `.env` if a port is occupied. If you change the API port, update the VS Code setting `lexisSkills.apiBaseUrl` to match. Inside Compose, the API and migration runner connect to `postgres:5432`.
+Compose has defaults for local development. It publishes the API on loopback port `7071` and PostgreSQL on loopback port `5432`. Set `API_PORT` or `POSTGRES_PORT` in the shell or a root `.env` if a port is occupied. If you change the API port, update the VS Code setting `skillLibrary.apiBaseUrl` to match. Inside Compose, the API and migration runner connect to `postgres:5432`.
 
 `docker compose down` stops the stack and keeps the PostgreSQL volume. Run `docker compose up --build --wait` after backend changes to rebuild the images and apply pending migrations.
 
@@ -57,7 +57,7 @@ The [CI workflow](../.github/workflows/ci.yml) runs the full Nx checks, uploads 
 | Database client | `CosmosService` used the Azure Cosmos SDK, container queries, and user-partitioned item lookups | [DatabaseService](../libs/data-access/src/database.service.ts) uses the generated Prisma client with `@prisma/adapter-pg` and `pg`. A Nest wrapper connects and disconnects it with the app lifecycle. |
 | Users | One profile document per user | `users` stores each GitHub-backed user ID and optional name and email. Login verifies the GitHub token, upserts the user, and issues an API JWT. |
 | Skills | A skill document held metadata, tags, content, and review status | `skills` stores those fields in typed columns and a PostgreSQL text array for tags. It has a user foreign key, indexes for owner and marketplace queries, and SQL checks for category and review status. |
-| Favorites | A document per user held an array of skill IDs | `favorites` stores one row per user and skill ID. Its compound key prevents duplicates, and sync replaces the set in a transaction. Skill IDs can also identify bundled enterprise skills, so the favorite links to a user while keeping the skill ID as a string. |
+| Favorites | A document per user held an array of skill IDs | `favorites` stores one row per user and skill ID. Its compound key prevents duplicates, and sync replaces the set in a transaction. Skill IDs can also identify bundled skills, so the favorite links to a user while keeping the skill ID as a string. |
 | Configuration | Cosmos endpoint, key, and database settings plus the Functions host | The API uses `DATABASE_URL` and `JWT_SECRET`. Prisma CLI uses `DIRECT_URL` if supplied, then `DATABASE_URL`, then the local default. Compose supplies its own database URL. |
 
 The skill endpoints still return shared API contracts such as `{ skills: [...] }`. The data-access library converts database dates to ISO strings and maps nullable database fields to optional API fields. An authenticated skill list includes the user's skills and public skills. Individual skill reads and writes are owner-scoped, and the public marketplace lists only approved public skills. [Skill controller](../apps/api/src/skills/skills.controller.ts) · [Shared skill types](../libs/shared-types/src/skill.ts)
@@ -68,7 +68,7 @@ To seed the running Compose database and inspect it, run these from the reposito
 
 ```bash
 docker compose run --rm --entrypoint npm migrate run db:seed
-docker compose exec -T postgres psql -U lexis -d lexis_skills \
+docker compose exec -T postgres psql -U skill_library -d skill_library \
   -c "SELECT name, is_public FROM skills ORDER BY name;"
 ```
 

@@ -60,7 +60,7 @@ export class AuthService {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'LexisSkillsAPI/1.0'
+          'User-Agent': 'SkillLibraryAPI/1.0'
         }
       });
       return response.ok ? await response.json() as GitHubUser : null;

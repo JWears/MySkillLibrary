@@ -1,5 +1,5 @@
 /**
- * @lexis/shared-types
+ * @skill-library/shared-types
  * 
  * Shared TypeScript types used by both the VS Code extension and webview-ui.
  * This package is the single source of truth for all data models and message types.

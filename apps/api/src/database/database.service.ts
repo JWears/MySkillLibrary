@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DatabaseService } from '@lexis/data-access';
+import { DatabaseService } from '@skill-library/data-access';
 
 @Injectable()
 export class AppDatabaseService extends DatabaseService implements OnModuleInit, OnApplicationShutdown {

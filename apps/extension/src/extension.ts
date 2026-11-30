@@ -11,5 +11,5 @@ export function activate(context: vscode.ExtensionContext) {
 }
 
 export function deactivate() {
-    console.log('Lexis Skills Library has been deactivated');
+    console.log('Skill Library has been deactivated');
 }

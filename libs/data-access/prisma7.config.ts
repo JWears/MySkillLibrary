@@ -8,6 +8,6 @@ export default defineConfig({
     seed: 'tsx libs/data-access/prisma/seed.ts'
   },
   datasource: {
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? 'postgresql://lexis:lexis@localhost:5432/lexis_skills'
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? 'postgresql://skill_library:skill_library@127.0.0.1:5432/skill_library'
   }
 });
