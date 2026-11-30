@@ -1,5 +1,5 @@
 {
-  "name": "@lexis/webview-ui",
+  "name": "@skill-library/webview-ui",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,7 +13,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@lexis/shared-types": "*",
+    "@skill-library/shared-types": "*",
     "@vscode/codicons": "^0.0.45",
     "@vscode/webview-ui-toolkit": "^1.4.0",
     "react": "^18.2.0",

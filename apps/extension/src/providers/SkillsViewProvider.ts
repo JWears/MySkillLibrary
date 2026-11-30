@@ -37,7 +37,7 @@ export class SkillsViewProvider implements vscode.WebviewViewProvider {
         const storageService = new StorageService(context);
         
         // Get API base URL from settings (falls back to local development)
-        const config = vscode.workspace.getConfiguration('lexisSkills');
+        const config = vscode.workspace.getConfiguration('skillLibrary');
         const apiBaseUrl = config.get<string>('apiBaseUrl', 'http://localhost:7071/api');
         
         const apiService = new ApiService(apiBaseUrl);

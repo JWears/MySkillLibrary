@@ -48,7 +48,7 @@ FROM build AS extension-package
 RUN npx nx package extension --output-style=static
 
 FROM scratch AS extension-artifact
-COPY --from=extension-package /workspace/dist/packages/lexis-skills-library.vsix /
+COPY --from=extension-package /workspace/dist/packages/my-skill-library.vsix /
 
 FROM scratch AS webview-artifact
 COPY --from=build /workspace/apps/extension/dist/webview-ui /

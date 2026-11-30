@@ -1,5 +1,5 @@
-import type { PersonalSkillInput, Skill, SkillCategory } from '@lexis/shared-types';
-import { createPrismaClient, type LexisPrismaClient } from './client.js';
+import type { PersonalSkillInput, Skill, SkillCategory } from '@skill-library/shared-types';
+import { createPrismaClient, type SkillLibraryPrismaClient } from './client.js';
 
 type ReviewStatus = NonNullable<Skill['reviewStatus']>;
 
@@ -21,7 +21,7 @@ interface SkillRecord {
 }
 
 export class DatabaseService {
-  readonly client: LexisPrismaClient;
+  readonly client: SkillLibraryPrismaClient;
 
   constructor(databaseUrl: string) {
     if (!databaseUrl) {

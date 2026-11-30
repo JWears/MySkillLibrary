@@ -1,4 +1,4 @@
-# Lexis Skills Library
+# Skill Library
 
 ## Architecture
 

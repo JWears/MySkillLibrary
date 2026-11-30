@@ -8,7 +8,7 @@ tags: [angular, components, best-practices, typescript]
 # Guardrail: Angular Component Standards
 
 ## Purpose
-Ensure Angular components follow LexisNexis coding standards, promoting consistency, maintainability, and testability across the codebase.
+Use consistent Angular component patterns to make a codebase easier to maintain and test.
 
 ## Scope
 Applies to:

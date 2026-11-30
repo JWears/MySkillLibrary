@@ -14,7 +14,7 @@ interface CollapsibleSectionProps {
 /**
  * Collapsible section with header and chevron toggle
  * 
- * Used to separate "My Skills" from "Enterprise Skills" in the list.
+ * Used to separate "My Skills" from "Bundled Skills" in the list.
  */
 export function CollapsibleSection({
     title,
