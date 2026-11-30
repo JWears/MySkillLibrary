@@ -14,7 +14,7 @@ model User {
   name      String?
   email     String?
   createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   skills    Skill[]
   favorites Favorite[]
 
@@ -35,7 +35,7 @@ model Skill {
   isPublic     Boolean  @default(false) @map("is_public")
   reviewStatus String?  @map("review_status")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])

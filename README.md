@@ -2,6 +2,10 @@
 
 An Nx monorepo containing a VS Code skills-library extension, its React webview, and a container-native NestJS API backed by PostgreSQL.
 
+- [Application architecture](docs/application-architecture.md) traces the React webview, VS Code extension, API routes, and Prisma calls.
+- [Nx and PostgreSQL learning guide](docs/nx-and-postgres-guide.md) covers workspace commands, local startup, and the Cosmos DB migration.
+- [Personal Skill Library roadmap](docs/roadmap.md) covers the rebrand and the planned skill workflow.
+
 ## Workspace
 
 ```text
@@ -14,7 +18,7 @@ libs/
 └── shared-types/    Shared extension/webview/API contracts
 ```
 
-The extension communicates with the webview through typed `postMessage` messages. Personal skills, user profiles, and favorites are synchronized through the API; offline extension storage remains the fallback.
+The extension communicates with the webview through typed `postMessage` messages. Personal skills sync through the API and use local storage offline. Sidebar favorites are stored in VS Code.
 
 ## Prerequisites
 
@@ -43,11 +47,11 @@ npx nx affected -t typecheck,test,build
 
 ## Local API and PostgreSQL
 
-The simplest local setup runs PostgreSQL, applies the committed Prisma migrations, and starts the NestJS API:
+With Docker running, start PostgreSQL, apply the committed Prisma migrations, and wait for NestJS to become ready.
 
 ```bash
-cp .env.example .env
-docker compose up --build
+docker compose up --build --wait
+curl -fsS http://localhost:7071/api/ready
 ```
 
 - API: `http://localhost:7071/api`
@@ -55,15 +59,16 @@ docker compose up --build
 - Readiness: `http://localhost:7071/api/ready`
 - Swagger UI: `http://localhost:7071/api/docs` when `ENABLE_SWAGGER=true`
 
-For a locally installed PostgreSQL server:
+Compose uses local defaults. If port 5432 is already in use, run `POSTGRES_PORT=15432 docker compose up --build --wait`. Use `docker compose logs migrate api` to diagnose startup and `docker compose down` to stop the stack while keeping the database volume.
+
+To run NestJS and Prisma on the host, copy `.env.example` to `.env` if needed and update `DATABASE_URL` to point to your local PostgreSQL server. Stop the Compose API first if it is using port 7071.
 
 ```bash
 npm run db:deploy
-npm run db:seed
 npm run serve:api
 ```
 
-`db:reset` is intended only for disposable development databases. This project has no production Cosmos data to migrate; PostgreSQL starts from the committed schema and optional seed.
+`npm run db:seed` adds optional sample data. `db:reset` erases records and is intended only for disposable development databases.
 
 ## Extension development
 

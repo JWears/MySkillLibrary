@@ -1,5 +1,10 @@
 # syntax=docker/dockerfile:1.7
-FROM node:22-bookworm-slim AS dependencies
+FROM node:22-bookworm-slim AS base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM base AS dependencies
 WORKDIR /workspace
 
 COPY package.json package-lock.json nx.json tsconfig.base.json tsconfig.json ./
@@ -18,7 +23,7 @@ RUN npx nx run-many -t build --projects=api,extension --output-style=static
 FROM build AS api-production-dependencies
 RUN npm prune --omit=dev --ignore-scripts
 
-FROM node:22-bookworm-slim AS api-runtime
+FROM base AS api-runtime
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000

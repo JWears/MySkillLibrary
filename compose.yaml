@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: lexis
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lexis}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -40,7 +40,7 @@ services:
       NODE_ENV: ${NODE_ENV:-development}
       ENABLE_SWAGGER: ${ENABLE_SWAGGER:-true}
     ports:
-      - "7071:3000"
+      - "127.0.0.1:${API_PORT:-7071}:3000"
     depends_on:
       migrate:
         condition: service_completed_successfully
