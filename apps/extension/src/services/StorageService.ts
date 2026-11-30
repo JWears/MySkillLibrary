@@ -4,9 +4,9 @@ import * as vscode from 'vscode';
  * Storage keys for globalState
  */
 const STORAGE_KEYS = {
-    FAVORITES: 'lexisSkills.favorites',
-    RECENTS: 'lexisSkills.recents',
-    SETTINGS: 'lexisSkills.settings'
+    FAVORITES: 'skillLibrary.favorites',
+    RECENTS: 'skillLibrary.recents',
+    SETTINGS: 'skillLibrary.settings'
 } as const;
 
 /**

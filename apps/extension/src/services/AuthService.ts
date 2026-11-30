@@ -16,8 +16,8 @@ import { AuthState, LoginResponse, RefreshResponse } from '../types/auth';
  */
 
 export class AuthService {
-    private static readonly JWT_SECRET_KEY = 'lexis-skills-jwt';
-    private static readonly AUTH_STATE_KEY = 'lexis-skills-auth-state';
+    private static readonly JWT_SECRET_KEY = 'skill-library-jwt';
+    private static readonly AUTH_STATE_KEY = 'skill-library-auth-state';
 
     private authState: AuthState | null = null;
     private apiBaseUrl: string;
@@ -25,7 +25,7 @@ export class AuthService {
 
     constructor(private readonly context: vscode.ExtensionContext) {
         // Get API URL from configuration
-        const config = vscode.workspace.getConfiguration('lexisSkills');
+        const config = vscode.workspace.getConfiguration('skillLibrary');
         this.apiBaseUrl = config.get<string>('apiBaseUrl', 'http://localhost:7071/api');
 
         // Restore auth state from globalState (metadata only, not JWT)

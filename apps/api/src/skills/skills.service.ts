@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { PersonalSkillInput, Skill } from '@lexis/shared-types';
+import type { PersonalSkillInput, Skill } from '@skill-library/shared-types';
 import { AppDatabaseService } from '../database/database.service.js';
 import type { CreateSkillDto, UpdateSkillDto } from './skill.dto.js';
 

@@ -1,4 +1,4 @@
-# Lexis Skills Library application architecture
+# Skill Library application architecture
 
 The Skills sidebar is a React webview inside VS Code. React owns the UI state. The extension host handles VS Code APIs, local persistence, GitHub sign-in, and HTTP requests. NestJS validates requests and passes database work to Prisma, which reads and writes PostgreSQL.
 
@@ -33,19 +33,19 @@ sequenceDiagram
 
 ## React and the VS Code extension
 
-[main.tsx](../apps/webview-ui/src/main.tsx) mounts [App.tsx](../apps/webview-ui/src/App.tsx). The app combines the auth header, search, skill form, favorites filter, sync indicator, and two list sections named **My Skills** and **Enterprise Skills**.
+[main.tsx](../apps/webview-ui/src/main.tsx) mounts [App.tsx](../apps/webview-ui/src/App.tsx). The app combines the auth header, search, skill form, favorites filter, sync indicator, and two list sections named **My Skills** and **Bundled Skills**.
 
 | Feature | React side | Extension side |
 | --- | --- | --- |
-| Enterprise skills | [useSkills](../apps/webview-ui/src/hooks/useSkills.ts) sends `requestSkills` and `searchSkills` | [SkillsService](../apps/extension/src/services/SkillsService.ts) reads the packaged [Markdown files](../apps/extension/skills), parses frontmatter, caches the results, and searches names, categories, and tags. |
+| Bundled skills | [useSkills](../apps/webview-ui/src/hooks/useSkills.ts) sends `requestSkills` and `searchSkills` | [SkillsService](../apps/extension/src/services/SkillsService.ts) reads the packaged [Markdown files](../apps/extension/skills), parses frontmatter, caches the results, and searches names, categories, and tags. |
 | Personal skills | `usePersonalSkills` sends list and write commands and listens for `updatePersonalSkills` | `PersonalSkillsService` uses the API when it has a token, with a local cache and write queue for fallback. |
 | Favorites | [useFavorites](../apps/webview-ui/src/hooks/useFavorites.ts) updates the star immediately and sends `toggleFavorite` | [StorageService](../apps/extension/src/services/StorageService.ts) saves favorites and recents in VS Code `globalState`. The sidebar favorites flow ends at local storage. |
 | Account | [useAuth](../apps/webview-ui/src/hooks/useAuth.ts) sends sign-in and sign-out commands and listens for `updateAuthStatus` | [AuthService](../apps/extension/src/services/AuthService.ts) owns the GitHub session exchange and stores the API token in VS Code SecretStorage. |
 | Sync status | [useSyncStatus](../apps/webview-ui/src/hooks/useSyncStatus.ts) listens for `syncStatusChanged` | [SyncService](../apps/extension/src/services/SyncService.ts) replays queued personal-skill changes. |
 
-The [VS Code manifest](../apps/extension/package.json) contributes the activity bar view `skillsExplorer` and the `lexisSkills.apiBaseUrl` setting. [extension.ts](../apps/extension/src/extension.ts) registers the provider through [bootstrap.ts](../apps/extension/src/bootstrap.ts). The provider loads Vite's bundled assets from `apps/extension/dist/webview-ui` and forwards messages in both directions. The webview's [VS Code wrapper](../apps/webview-ui/src/utilities/vscode.ts) wraps `acquireVsCodeApi()`. Both sides share typed commands in [messages.ts](../libs/shared-types/src/messages.ts) and skill models in [skill.ts](../libs/shared-types/src/skill.ts).
+The [VS Code manifest](../apps/extension/package.json) contributes the activity bar view `skillsExplorer` and the `skillLibrary.apiBaseUrl` setting. [extension.ts](../apps/extension/src/extension.ts) registers the provider through [bootstrap.ts](../apps/extension/src/bootstrap.ts). The provider loads Vite's bundled assets from `apps/extension/dist/webview-ui` and forwards messages in both directions. The webview's [VS Code wrapper](../apps/webview-ui/src/utilities/vscode.ts) wraps `acquireVsCodeApi()`. Both sides share typed commands in [messages.ts](../libs/shared-types/src/messages.ts) and skill models in [skill.ts](../libs/shared-types/src/skill.ts).
 
-Opening an enterprise skill opens its bundled file in VS Code. Opening a personal skill invokes the Markdown preview for a `personal-skill:` URI. [PersonalSkillDocumentProvider](../apps/extension/src/providers/PersonalSkillDocumentProvider.ts) serves that virtual document from the local cache. The sidebar Search box sends its query to the enterprise-skill service. The favorites-only filter applies to both sections.
+Opening a bundled skill opens its file in VS Code. Opening a personal skill invokes the Markdown preview for a `personal-skill:` URI. [PersonalSkillDocumentProvider](../apps/extension/src/providers/PersonalSkillDocumentProvider.ts) serves that virtual document from the local cache. The sidebar search box sends its query to the bundled-skill service. The favorites-only filter applies to both sections.
 
 ## API routes and sign-in
 
@@ -64,7 +64,7 @@ Opening an enterprise skill opens its bundled file in VS Code. Opening a persona
 | `GET /api/skills/:id` | API bearer token | Returns `{ skill }` for an owned record. |
 | `PUT /api/skills/:id` | API bearer token | Accepts editable fields from [UpdateSkillDto](../apps/api/src/skills/skill.dto.ts). Returns `{ skill }` for an owned record. |
 | `DELETE /api/skills/:id` | API bearer token | Deletes an owned record and returns HTTP 204. |
-| `GET /api/marketplace` | Public | Returns `{ skills }` filtered to public, approved records. The sidebar uses its bundled enterprise skills for discovery. |
+| `GET /api/marketplace` | Public | Returns `{ skills }` filtered to public, approved records. The sidebar uses its bundled skills for discovery. |
 | `GET /api/favorites` | API bearer token | Returns `{ favorites }` as an array of skill IDs inside the response object. |
 | `POST /api/favorites` | API bearer token | Accepts `{ favorites: string[] }` and returns `{ favorites }` after replacing the user's set. |
 
@@ -97,7 +97,7 @@ Every 30 seconds, `SyncService` checks `/api/health` and looks for an API token 
 3. Compare `/api/health` and `/api/ready` when troubleshooting. To see the latest stored skills for local debugging, run this read-only query against Compose.
 
    ```bash
-   docker compose exec -T postgres psql -U lexis -d lexis_skills \
+   docker compose exec -T postgres psql -U skill_library -d skill_library \
      -c 'SELECT id, name, updated_at FROM skills ORDER BY updated_at DESC LIMIT 5;'
    ```
 

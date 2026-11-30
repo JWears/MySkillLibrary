@@ -6,7 +6,7 @@ import { CollapsibleSection } from './CollapsibleSection';
  * Props for SkillsList component
  */
 interface SkillsListProps {
-    /** Enterprise skills (from files) */
+    /** Bundled skills (from files) */
     skills: Skill[];
     /** Personal skills (from globalState) */
     personalSkills: Skill[];
@@ -23,7 +23,7 @@ interface SkillsListProps {
 /**
  * List of skills organized into collapsible sections
  * - My Skills (personal)
- * - Enterprise Skills (from files)
+ * - Bundled Skills (from files)
  */
 export const SkillsList = ({ 
     skills, 
@@ -40,11 +40,11 @@ export const SkillsList = ({
         ? personalSkills.filter(skill => isFavorite(skill.id))
         : personalSkills;
 
-    const displayedEnterprise = showFavoritesOnly
+    const displayedBundled = showFavoritesOnly
         ? skills.filter(skill => isFavorite(skill.id))
         : skills;
 
-    const totalDisplayed = displayedPersonal.length + displayedEnterprise.length;
+    const totalDisplayed = displayedPersonal.length + displayedBundled.length;
 
     // Show empty state only when both sections are empty
     if (totalDisplayed === 0) {
@@ -88,15 +88,15 @@ export const SkillsList = ({
                 </CollapsibleSection>
             )}
 
-            {/* Enterprise Skills Section */}
+            {/* Bundled Skills Section */}
             <CollapsibleSection
-                title="Enterprise Skills"
-                count={displayedEnterprise.length}
+                title="Bundled Skills"
+                count={displayedBundled.length}
                 defaultExpanded={true}
             >
-                {displayedEnterprise.length > 0 ? (
+                {displayedBundled.length > 0 ? (
                     <ul className="skills-list">
-                        {displayedEnterprise.map((skill) => (
+                        {displayedBundled.map((skill) => (
                             <SkillItem
                                 key={skill.id}
                                 skill={skill}
@@ -109,7 +109,7 @@ export const SkillsList = ({
                 ) : (
                     <div className="empty-section">
                         <span className="codicon codicon-info" />
-                        <p>No enterprise skills match your search</p>
+                        <p>No bundled skills match your search</p>
                     </div>
                 )}
             </CollapsibleSection>

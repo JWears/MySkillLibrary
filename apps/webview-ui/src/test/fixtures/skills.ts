@@ -8,7 +8,7 @@ export const mockSkills: Skill[] = [
         id: 'angular-standards',
         name: 'Angular Component Standards',
         path: '/skills/angular-component-standards.md',
-        description: 'LexisNexis Angular conventions',
+        description: 'Angular component conventions',
         category: 'architecture',
         version: '1.0.0',
         tags: ['angular', 'components', 'standards']

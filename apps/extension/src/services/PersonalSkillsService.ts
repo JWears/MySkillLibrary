@@ -3,8 +3,8 @@ import { Skill, PersonalSkillInput } from '../types';
 import { ApiService, ApiError } from './ApiService';
 import { AuthService } from './AuthService';
 
-const STORAGE_KEY = 'lexisSkills.personalSkills';
-const PENDING_CHANGES_KEY = 'lexisSkills.pendingChanges';
+const STORAGE_KEY = 'skillLibrary.personalSkills';
+const PENDING_CHANGES_KEY = 'skillLibrary.pendingChanges';
 
 interface PendingChange {
     type: 'create' | 'update' | 'delete';

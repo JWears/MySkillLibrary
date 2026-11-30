@@ -19,7 +19,7 @@ jobs:
       - run: npx nx package extension --output-style=static
       - uses: actions/upload-artifact@v4
         with:
-          name: lexis-skills-library-vsix
+          name: my-skill-library-vsix
           path: dist/packages/*.vsix
 
   containers:
@@ -32,6 +32,6 @@ jobs:
           context: .
           target: api-runtime
           push: false
-          tags: lexis-skills-api:${{ github.sha }}
+          tags: skill-library-api:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

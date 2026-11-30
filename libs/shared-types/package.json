@@ -1,7 +1,7 @@
 {
-  "name": "@lexis/shared-types",
+  "name": "@skill-library/shared-types",
   "version": "1.0.0",
-  "description": "Shared TypeScript types for Lexis Skills Library",
+  "description": "Shared TypeScript types for Skill Library",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

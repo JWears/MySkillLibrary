@@ -1,14 +1,10 @@
 {
-  "name": "lexis-skills-library",
-  "displayName": "Lexis Skills Library",
-  "description": "A centralized library of reusable AI prompts and coding standards for LexisNexis developers",
+  "name": "my-skill-library",
+  "displayName": "Skill Library",
+  "description": "A personal library of reusable agent skills, prompts, and coding standards",
   "version": "1.0.0",
-  "publisher": "lexisnexis",
+  "publisher": "jwears",
   "private": true,
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/JWears/LexisSkillLibrary.git"
-  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -19,7 +15,6 @@
     "copilot",
     "skills",
     "prompts",
-    "lexisnexis",
     "ai"
   ],
   "activationEvents": [],
@@ -28,14 +23,14 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "lexis-skills",
-          "title": "Lexis Skills Library",
-          "icon": "resources/icons/lexis-skills.svg"
+          "id": "skill-library",
+          "title": "Skill Library",
+          "icon": "resources/icons/skill-library.svg"
         }
       ]
     },
     "views": {
-      "lexis-skills": [
+      "skill-library": [
         {
           "id": "skillsExplorer",
           "name": "Skills",
@@ -44,12 +39,12 @@
       ]
     },
     "configuration": {
-      "title": "Lexis Skills Library",
+      "title": "Skill Library",
       "properties": {
-        "lexisSkills.apiBaseUrl": {
+        "skillLibrary.apiBaseUrl": {
           "type": "string",
           "default": "http://localhost:7071/api",
-          "description": "Base URL for the Lexis Skills NestJS API"
+          "description": "Base URL for the Skill Library API"
         }
       }
     },
@@ -62,7 +57,7 @@
     "package": "nx run extension:package"
   },
   "devDependencies": {
-    "@lexis/shared-types": "*",
+    "@skill-library/shared-types": "*",
     "@types/node": "^22.19.0",
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^4.1.0",

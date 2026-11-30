@@ -17,7 +17,7 @@ import { Skill, PersonalSkillInput } from './types';
  * - Cloud sync status indicators
  */
 function App() {
-    // Enterprise skills data and handlers
+    // Bundled skills data and handlers
     const { skills, isLoading, error, handleSearch, handleSkillClick, handlePersonalSkillClick } = useSkills();
     
     // Favorites state and handlers
@@ -99,7 +99,7 @@ function App() {
             // Personal skills use virtual document preview
             handlePersonalSkillClick(skill.id);
         } else if (skill.path) {
-            // Enterprise skills open the file directly
+            // Bundled skills open the file directly
             handleSkillClick(skill.path);
         }
     }, [handleSkillClick, handlePersonalSkillClick]);
