@@ -1,0 +1,157 @@
+import * as vscode from 'vscode';
+import { ApiService } from './ApiService';
+import { AuthService } from './AuthService';
+import { PersonalSkillsService } from './PersonalSkillsService';
+
+/**
+ * Service for syncing pending changes with the API backend
+ * 
+ * v4 Architecture:
+ * - Runs periodic background sync when online
+ * - Processes queued changes (create/update/delete)
+ * - Updates sync status for skills
+ * - Notifies webview of sync progress
+ * - Uses JWT tokens for authentication
+ */
+export class SyncService implements vscode.Disposable {
+    private syncInterval: NodeJS.Timeout | undefined;
+    private isSyncing = false;
+    private readonly SYNC_INTERVAL_MS = 30000; // 30 seconds
+
+    constructor(
+        private readonly apiService: ApiService,
+        private readonly authService: AuthService,
+        private readonly personalSkillsService: PersonalSkillsService,
+        private readonly onSyncStatusChanged?: (status: 'syncing' | 'synced' | 'error') => void
+    ) {
+        // Setup 401 handler to trigger re-authentication
+        this.apiService.setOnUnauthorized(async () => {
+            const success = await this.authService.signIn();
+            if (success) {
+                // Update token on ApiService
+                const token = await this.authService.getAuthToken();
+                this.apiService.setAuthToken(token);
+            }
+        });
+
+        // Start periodic sync
+        this.startPeriodicSync();
+    }
+
+    /**
+     * Start periodic background sync
+     */
+    private startPeriodicSync(): void {
+        this.syncInterval = setInterval(() => {
+            void this.syncPendingChanges();
+        }, this.SYNC_INTERVAL_MS);
+    }
+
+    /**
+     * Manually trigger a sync (e.g., when user clicks refresh)
+     */
+    async syncNow(): Promise<void> {
+        await this.syncPendingChanges();
+    }
+
+    /**
+     * Ensure the API service has a valid auth token
+     */
+    private async ensureAuthToken(): Promise<boolean> {
+        const token = await this.authService.getAuthToken();
+        if (token) {
+            this.apiService.setAuthToken(token);
+            return true;
+        }
+        // Background sync must never show interactive prompts — silently skip.
+        return false;
+    }
+
+    /**
+     * Sync all pending changes with the API
+     */
+    async syncPendingChanges(): Promise<void> {
+        if (this.isSyncing) {
+            return;
+        }
+
+        // Check if online
+        const isOnline = await this.apiService.checkOnline();
+        if (!isOnline) {
+            return;
+        }
+
+        // Ensure we have a valid auth token
+        const hasAuth = await this.ensureAuthToken();
+        if (!hasAuth) {
+            return;
+        }
+
+        this.isSyncing = true;
+        this.onSyncStatusChanged?.('syncing');
+
+        try {
+            const pendingChanges = this.personalSkillsService.getPendingChanges();
+
+            if (pendingChanges.length === 0) {
+                this.onSyncStatusChanged?.('synced');
+                return;
+            }
+
+            // Process each pending change, tracking which ones succeed
+            const successIndices: number[] = [];
+            for (let i = 0; i < pendingChanges.length; i++) {
+                const change = pendingChanges[i];
+                try {
+                    switch (change.type) {
+                        case 'create':
+                            if (change.data) {
+                                await this.apiService.post('/skills', change.data);
+                            }
+                            break;
+
+                        case 'update':
+                            if (change.skillId && change.data) {
+                                await this.apiService.put(`/skills/${change.skillId}`, change.data);
+                            }
+                            break;
+
+                        case 'delete':
+                            if (change.skillId) {
+                                await this.apiService.delete(`/skills/${change.skillId}`);
+                            }
+                            break;
+                    }
+                    successIndices.push(i);
+                } catch (error) {
+                    console.error('Failed to sync change, will retry next cycle:', change, error);
+                    // Continue — other changes may still succeed
+                }
+            }
+
+            // Only remove the changes that actually succeeded; failed ones stay queued
+            await this.personalSkillsService.clearPendingChanges(successIndices);
+
+            // Refresh skills list from API to get updated sync status
+            await this.personalSkillsService.getAll();
+
+            this.onSyncStatusChanged?.('synced');
+
+        } catch (error) {
+            console.error('Sync failed:', error);
+            this.onSyncStatusChanged?.('error');
+        } finally {
+            this.isSyncing = false;
+        }
+    }
+
+    /**
+     * Stop periodic sync
+     */
+    dispose(): void {
+        if (this.syncInterval) {
+            clearInterval(this.syncInterval);
+            this.syncInterval = undefined;
+        }
+    }
+}

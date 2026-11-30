@@ -1,0 +1,15 @@
+.git
+.github
+.nx
+.vscode
+node_modules
+dist
+**/dist
+**/node_modules
+**/*.tsbuildinfo
+libs/data-access/src/generated
+*.vsix
+.env
+.env.*
+!.env.example
+legacy

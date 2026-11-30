@@ -1,22 +1,25 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "type": "npm",
-            "script": "compile",
-            "problemMatcher": [],
-            "label": "npm: compile",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
-        },
-        {
-            "type": "npm",
-            "script": "watch",
-            "problemMatcher": [],
-            "label": "npm: watch",
-            "isBackground": true
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "nx: build extension",
+      "type": "shell",
+      "command": "npx nx build extension --output-style=static",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "nx: build api",
+      "type": "shell",
+      "command": "npx nx build api --output-style=static",
+      "problemMatcher": []
+    },
+    {
+      "label": "nx: test",
+      "type": "shell",
+      "command": "npx nx run-many -t test --output-style=static",
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
 }

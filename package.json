@@ -1,62 +1,37 @@
 {
-  "name": "lexis-skills-library",
-  "displayName": "Lexis Skills Library",
-  "description": "A centralized library of reusable AI prompts and coding standards for LexisNexis developers",
-  "version": "0.1.0",
-  "publisher": "lexisnexis",
+  "name": "lexis-skill-library-workspace",
+  "version": "1.0.0",
+  "private": true,
   "engines": {
-    "vscode": "^1.85.0"
+    "node": ">=22.12.0"
   },
-  "categories": [
-    "Other"
+  "workspaces": [
+    "apps/*",
+    "libs/*"
   ],
-  "keywords": [
-    "copilot",
-    "skills",
-    "prompts",
-    "lexisnexis",
-    "ai"
-  ],
-  "activationEvents": [],
-  "main": "./dist/extension.js",
-  "contributes": {
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "lexis-skills",
-          "title": "Lexis Skills Library",
-          "icon": "resources/icons/lexis-skills.svg"
-        }
-      ]
-    },
-    "views": {
-      "lexis-skills": [
-        {
-          "id": "skillsExplorer",
-          "name": "Skills",
-          "type": "webview"
-        }
-      ]
+  "overrides": {
+    "@nestjs/platform-express": {
+      "multer": "2.5.0"
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "npm run compile:extension && npm run compile:webview",
-    "compile:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
-    "compile:webview": "cd webview-ui && npm run build",
-    "watch": "concurrently \"npm run watch:extension\" \"npm run watch:webview\"",
-    "watch:extension": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
-    "watch:webview": "cd webview-ui && npm run watch",
-    "pretest": "npm run compile",
-    "package": "vsce package",
-    "install:all": "npm install && cd webview-ui && npm install"
+    "postinstall": "nx run data-access:generate",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "serve:api": "nx serve api",
+    "package:extension": "nx package extension",
+    "db:generate": "nx run data-access:generate",
+    "db:migrate": "nx run data-access:migrate",
+    "db:deploy": "nx run data-access:deploy",
+    "db:seed": "nx run data-access:seed",
+    "db:reset": "nx run data-access:reset",
+    "graph": "nx graph"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "@types/vscode": "^1.85.0",
-    "@vscode/vsce": "^2.22.0",
-    "concurrently": "^8.2.0",
-    "esbuild": "^0.19.0",
-    "typescript": "^5.3.0"
+    "@types/node": "^22.19.0",
+    "nx": "24.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
   }
 }

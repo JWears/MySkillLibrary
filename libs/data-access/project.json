@@ -1,0 +1,56 @@
+{
+  "name": "data-access",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/data-access/src",
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/src/generated"],
+      "options": {
+        "command": "prisma generate --config libs/data-access/prisma7.config.ts"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["shared-types:build", "generate"],
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "tsc -p libs/data-access/tsconfig.json"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["shared-types:build", "generate"],
+      "options": {
+        "command": "tsc -p libs/data-access/tsconfig.json --noEmit"
+      }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prisma migrate dev --config libs/data-access/prisma7.config.ts"
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prisma migrate deploy --config libs/data-access/prisma7.config.ts"
+      }
+    },
+    "seed": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["generate"],
+      "options": {
+        "command": "prisma db seed --config libs/data-access/prisma7.config.ts"
+      }
+    },
+    "reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prisma migrate reset --force --config libs/data-access/prisma7.config.ts"
+      }
+    }
+  },
+  "tags": ["type:lib", "scope:server"]
+}

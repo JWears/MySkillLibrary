@@ -1,0 +1,72 @@
+{
+  "name": "lexis-skills-library",
+  "displayName": "Lexis Skills Library",
+  "description": "A centralized library of reusable AI prompts and coding standards for LexisNexis developers",
+  "version": "1.0.0",
+  "publisher": "lexisnexis",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JWears/LexisSkillLibrary.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "copilot",
+    "skills",
+    "prompts",
+    "lexisnexis",
+    "ai"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lexis-skills",
+          "title": "Lexis Skills Library",
+          "icon": "resources/icons/lexis-skills.svg"
+        }
+      ]
+    },
+    "views": {
+      "lexis-skills": [
+        {
+          "id": "skillsExplorer",
+          "name": "Skills",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lexis Skills Library",
+      "properties": {
+        "lexisSkills.apiBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:7071/api",
+          "description": "Base URL for the Lexis Skills NestJS API"
+        }
+      }
+    },
+    "commands": []
+  },
+  "scripts": {
+    "vscode:prepublish": "nx run extension:build",
+    "build": "nx run extension:build",
+    "watch": "nx run extension:watch",
+    "package": "nx run extension:package"
+  },
+  "devDependencies": {
+    "@lexis/shared-types": "*",
+    "@types/node": "^22.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

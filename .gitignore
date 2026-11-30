@@ -1,5 +1,13 @@
 node_modules/
 dist/
+apps/*/dist/
+libs/*/dist/
+libs/data-access/src/generated/
+.nx/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
 *.vsix
 .vscode-test/
 .github/Roadmap.md

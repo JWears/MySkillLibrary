@@ -1,0 +1,55 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id
+  name      String?
+  email     String?
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  skills    Skill[]
+  favorites Favorite[]
+
+  @@map("users")
+}
+
+model Skill {
+  id           String   @id
+  userId       String   @map("user_id")
+  name         String
+  path         String   @default("")
+  description  String?
+  category     String?
+  version      String?
+  tags         String[] @default([])
+  isPersonal   Boolean  @default(true) @map("is_personal")
+  content      String?
+  isPublic     Boolean  @default(false) @map("is_public")
+  reviewStatus String?  @map("review_status")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isPublic, reviewStatus])
+  @@map("skills")
+}
+
+model Favorite {
+  userId    String   @map("user_id")
+  skillId   String   @map("skill_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+  @@index([userId])
+  @@map("favorites")
+}

@@ -1,0 +1,7 @@
+/**
+ * Shared Types
+ *
+ * Single source of truth lives in shared-types/.
+ * This re-export facade keeps all existing imports from '../types' working unchanged.
+ */
+export * from '@lexis/shared-types';
